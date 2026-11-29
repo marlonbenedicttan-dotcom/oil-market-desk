@@ -1,10 +1,10 @@
 {
- "generated": "2026-11-28T16:52:34.670Z",
+ "generated": "2026-11-29T02:07:47.058Z",
  "summary": {
   "usable": 1430,
   "match": 111,
-  "close": 719,
-  "diverge": 549,
+  "close": 717,
+  "diverge": 551,
   "diverge-immaterial": 31,
   "definition": 20,
   "period-mismatch": 58,
@@ -1244,8 +1244,8 @@
    "our": {
     "revenue": 104780000000,
     "netIncome": 3705000000,
-    "assets": 61235000000,
-    "equity": 17843000000,
+    "assets": 64049000000,
+    "equity": 18367000000,
     "marketCap": 78034635078,
     "price": 172.36,
     "shares": 452806418
@@ -1259,17 +1259,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.028496774720339676,
-    "equity": 0.09404248164546321
+    "assets": 0.07117987790597824,
+    "equity": 0.11988893123536778
    },
    "abs": {
     "revenue": 104780000000,
     "netIncome": 3705000000,
-    "assets": 1745000000,
-    "equity": 1678000000
+    "assets": 4559000000,
+    "equity": 2202000000
    },
-   "worst": 0.09404248164546321,
-   "status": "close"
+   "worst": 0.11988893123536778,
+   "status": "diverge"
   },
   {
    "ticker": "TSLA",
@@ -1664,8 +1664,8 @@
    "our": {
     "revenue": 86286000000,
     "netIncome": 6654000000,
-    "assets": 55881000000,
-    "equity": -7437000000,
+    "assets": 56635000000,
+    "equity": -6408000000,
     "marketCap": 132934693217,
     "price": 236.94,
     "shares": 560951457
@@ -1679,16 +1679,16 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.031083910452568853,
-    "equity": 0.2500756277099929
+    "assets": 0.04398340248962656,
+    "equity": 0.35383684582030855
    },
    "abs": {
     "revenue": 86286000000,
     "netIncome": 6654000000,
-    "assets": 1737000000,
-    "equity": 2480000000
+    "assets": 2491000000,
+    "equity": 3509000000
    },
-   "worst": 0.2500756277099929,
+   "worst": 0.35383684582030855,
    "status": "diverge"
   },
   {
@@ -6989,8 +6989,8 @@
    "our": {
     "revenue": 21457274000,
     "netIncome": 578377000,
-    "assets": 7991786000,
-    "equity": 2197432000,
+    "assets": 8353353000,
+    "equity": 2409539000,
     "marketCap": 12677956849,
     "price": 100.39,
     "shares": 130847715
@@ -7004,17 +7004,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.06022571174953884,
-    "equity": 0.00010329172997266636
+    "assets": 0.10090295477756057,
+    "equity": 0.08793383298630983
    },
    "abs": {
     "revenue": 21457274000,
     "netIncome": 578377000,
-    "assets": 481311000,
-    "equity": 227000
+    "assets": 842878000,
+    "equity": 211880000
    },
-   "worst": 0.06022571174953884,
-   "status": "close"
+   "worst": 0.10090295477756057,
+   "status": "diverge"
   },
   {
    "ticker": "INTU",
@@ -29158,8 +29158,8 @@
    "our": {
     "revenue": 2812356000,
     "netIncome": 101781000,
-    "assets": 3612008000,
-    "equity": 1040736000,
+    "assets": 3917501000,
+    "equity": 1126579000,
     "marketCap": 4275535707,
     "price": 74.43,
     "shares": 55371061
@@ -29173,16 +29173,16 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.10330874128739471,
-    "equity": 0.12373262767887341
+    "assets": 0.17323416126760402,
+    "equity": 0.1905023970800095
    },
    "abs": {
     "revenue": 2812356000,
     "netIncome": 101781000,
-    "assets": 373152000,
-    "equity": 128773000
+    "assets": 678645000,
+    "equity": 214616000
    },
-   "worst": 0.12373262767887341,
+   "worst": 0.1905023970800095,
    "status": "diverge"
   },
   {
