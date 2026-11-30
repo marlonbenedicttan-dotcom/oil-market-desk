@@ -4535,3 +4535,45 @@ store. Current result: 10,598 companies, 10,481 charted, **0 hidden long windows
 local chart (US names still use the live Yahoo fallback; the HK/Korea misses are lines with no price
 history and show an explicit no-history message). The all-markets daily job writes
 `data/audit-company-charts.json`.
+
+## Hosting budget: the free tier cannot run 24/7 (2026-12-01)
+
+The service was **suspended on 30 Nov 2026** for using all **750 free instance hours** in the month,
+after hitting the **5 GB bandwidth limit** on 25 Nov. Nothing had been "updated" — the consumption was
+structural, and it is arithmetic:
+
+- A month is 720–744 hours. A keepalive that pings every five minutes around the clock spends **all**
+  of it, leaving zero for deploys and restarts. Any duplicate free service doubles the burn.
+- At various points there were three keepalives: the Cloudflare Worker, a GitHub Actions schedule
+  (`keepalive.yml`, six runs an hour) and **the app itself** — `app.js` pinged `/health` every five
+  minutes, so any tab left open kept the instance awake for as long as the tab existed.
+- The free tier cannot be kept warm 24/7. That is a hard budget, not a setting.
+
+What is now in place (all of it is the budget rule, not a preference):
+
+- `workers/keepalive/index.js` pings only **06:00–24:00 SGT** (18 h/day = 558 h in a 31-day month,
+  ~190 h of headroom). It also covers the 07:00 SGT digest, which needs the process awake.
+- `.github/workflows/keepalive.yml` is **manual only** (`workflow_dispatch`) — a fallback, not a cron.
+- The client no longer pings `/health`. Every background timer (headlines, slow feeds, live refresh)
+  is gated on `document.visibilityState`, so a hidden tab costs nothing. The live refresh is 180 s,
+  not 60 s, because the quotes themselves are 15-minute delayed.
+- `README.md`, `render.yaml` and `scripts/keepalive.sh` now say "wake window", not "keep it awake".
+
+Deploying the Worker is a manual step after editing it: `cd workers/keepalive && npx wrangler deploy`.
+Done on 2026-12-01 (version `f7adfcd0`). The cron stays `*/5 * * * *`; the Worker itself skips every
+tick outside 06:00–24:00 SGT, so the schedule is harmless and the window lives in one file. Verified
+live: the Worker answers `outside the window (manual wake) · … -> 200` at 01:25 SGT.
+
+`render.yaml` now sets `previews: generation: off` (a preview environment is a second free instance),
+and `npm run audit:render` (needs `RENDER_API_KEY`) lists every service **including previews** and
+fails if there is more than one free compute service or any PR previews are enabled. Run it after any
+dashboard change; the Render API has no instance-hour endpoint, so the authoritative number is still
+Dashboard → Billing → Included Usage.
+
+**Still consuming, in order of size:** deploy restarts (12–14 bot commits a day, each a deploy — both
+build pipeline minutes and instance overlap; batching the daily data commits into one nightly deploy
+is the next lever), then bandwidth from real browsing (a page load is ~140 KB of app + 40 KB of CSS +
+100–700 KB of chart JSON; a 5 GB month is ~170 MB/day).
+
+**Rules for new work:** no new scheduled pings, no polling interval without a visibility check, no
+second free service, and never "keep it warm" around the clock.

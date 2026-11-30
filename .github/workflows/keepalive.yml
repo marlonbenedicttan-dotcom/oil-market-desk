@@ -1,16 +1,16 @@
 name: keepalive
 
-# Render's free plan sleeps a web service after ~15 minutes without traffic, and waking it takes
-# 20–30 seconds — long enough that a first visit looks broken. Any request resets the idle timer, so a
-# cheap ping every few minutes keeps the desk warm. This runs in Actions rather than on someone's
-# laptop, so it works when the machine is asleep.
+# MANUAL ONLY. The scheduled ping moved to the Cloudflare Worker in workers/keepalive, which can be
+# gated on a wake window; a six-times-an-hour GitHub schedule could not, and it also burned ~8,600
+# Actions runs a month.
 #
-# GitHub's scheduler is best-effort and can run a few minutes late; five-minute spacing keeps the real
-# gap well under Render's fifteen-minute threshold.
+# Why the window: Render's free plan is 750 instance hours a month and a month is 720–744 hours, so a
+# 24/7 keepalive spends the whole allowance and suspends the service before the month is out
+# (30 Nov 2026). The Worker pings only 06:00–24:00 SGT.
+#
+# Use this workflow to wake the desk outside that window (or if the Worker is down). It is not on a
+# schedule on purpose: a free service that is allowed to sleep costs almost nothing.
 on:
-  schedule:
-    # Offsets from :00/:05 — GitHub delays or drops runs scheduled on the congested round marks.
-    - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
   workflow_dispatch: {}
 
 concurrency:

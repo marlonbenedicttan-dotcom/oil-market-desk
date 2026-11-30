@@ -157,10 +157,15 @@ docker build -t watchtower .
 docker run -p 4173 -e EIA_API_KEY=... watchtower
 ```
 
-**Keep the free instance awake.** Render sleeps after ~15 minutes idle and a cold start takes 20–30s, which reads as "broken". Two free keepalives are wired:
+**Stay inside the free instance-hour budget.** Render's free plan gives the workspace **750 instance hours a month**, and a month is 720–744 hours. Keeping the service awake around the clock therefore spends the entire allowance and the service is **suspended before the month ends** — this happened on 30 Nov 2026. The free tier cannot run 24/7; that is arithmetic, not a setting.
 
-- `.github/workflows/keepalive.yml` — pings `/health` every five minutes from Actions.
-- `workers/keepalive/` — a Cloudflare Worker cron doing the same, **live** at https://watchtower-keepalive.marlonbenedicttan.workers.dev (every 5 minutes).
+So the keepalive is a **wake window**, not a heartbeat:
+
+- `workers/keepalive/` — Cloudflare Worker cron, **live** at https://watchtower-keepalive.marlonbenedicttan.workers.dev, pinging `/health` every five minutes **only between 06:00 and 24:00 SGT** (≈558 h in a 31-day month, ~190 h of headroom for deploys and restarts). Outside the window the service sleeps and the first visit waits ~20–30 s.
+- `.github/workflows/keepalive.yml` — **manual only** (`workflow_dispatch`), for waking the desk outside the window or if the Worker is down.
+- `scripts/keepalive.sh` — a one-off ping from your machine.
+
+Anything that pings on a schedule, or leaves a tab open with polling, defeats the budget. The client also stops its background refresh when the tab is hidden: a dashboard left open used to keep the service awake for twenty hours a day and accounted for most of the 5 GB monthly bandwidth.
 
 Self-hosted assets mean a repeat visit downloads only what changed: `app.js`, `style.css` and Chart.js are immutable for a year behind `?v=`.
 

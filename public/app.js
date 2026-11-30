@@ -57,7 +57,7 @@ function headSource(b) {
 }
 
 let data, history, analytics;
-let nextRefresh = 60;
+let nextRefresh = 180;
 let fxList = [];        // chartable currencies (from /api/fx)
 let rateList = [];      // chartable rates (from /api/rates)
 let markets = [];       // commodity markets (from /api/markets) — Big Picture groups
@@ -4681,7 +4681,7 @@ async function refreshLive() {
   // Transient upstream hiccups must never pop the error banner (the loaders keep last-good state).
   try { await loadMarket(); } catch (e) { console.error('[market]', e.message); }
 }
-$('refresh').addEventListener('click', () => { nextRefresh = 60; refreshLive(); loadExtra(); });
+$('refresh').addEventListener('click', () => { nextRefresh = 180; refreshLive(); loadExtra(); });
 $('metric').addEventListener('change', () => {
   const v = $('metric').value;
   localStorage.setItem('oilbasis.metric', v); chartAnchor = null; renderChart(); syncRoute(false);
@@ -4985,12 +4985,23 @@ $('macro-links')?.addEventListener('click', (e) => { const el = e.target.closest
   setTimeout(() => loadExtraSlow().catch(() => {}), 300);   // the slow, below-the-fold feeds
   loadAnalogue();
   whenNear('#p-headlines', loadHeadlines);
-  setInterval(() => { if (headlinesLoaded) loadHeadlines(); }, 600000);   // refresh the live headline board
-  setInterval(loadExtra, 600000);                                   // slow feeds every 10 min
-  setInterval(() => { nextRefresh -= 5; if (nextRefresh <= 0) { nextRefresh = 60; refreshLive(); } const cd = $('countdown'); if (cd) cd.textContent = `auto ${nextRefresh}s`; }, 5000);
-  // Any request resets the host's idle timer; a tab left open keeps the instance from sleeping, which
-  // is what makes the next visit wait 20-30s on the boot screen.
-  setInterval(() => { fetch('/health', { cache: 'no-store' }).catch(() => {}); }, 5 * 60e3);
+  // Every background refresh is gated on the tab being VISIBLE. Two reasons, both learned the hard
+  // way: a dashboard left open on a second monitor was polling for twenty hours a day and accounted
+  // for most of the host's 5 GB monthly egress, and any request also resets the free instance's idle
+  // timer, so a forgotten tab kept the service awake around the clock and burned its 750 monthly
+  // instance hours. Hidden means silent — the tab refreshes when it is looked at again.
+  const visible = () => document.visibilityState !== 'hidden';
+  setInterval(() => { if (visible() && headlinesLoaded) loadHeadlines(); }, 600000);   // refresh the live headline board
+  setInterval(() => { if (visible()) loadExtra(); }, 600000);                          // slow feeds every 10 min
+  setInterval(() => {
+    if (!visible()) return;
+    nextRefresh -= 5;
+    if (nextRefresh <= 0) { nextRefresh = 180; refreshLive(); }
+    const cd = $('countdown'); if (cd) cd.textContent = `auto ${nextRefresh}s`;
+  }, 5000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') nextRefresh = Math.min(nextRefresh, 5);
+  });
   // Live equity quotes: only the refs currently in the DOM, every 30s while the tab is visible.
   startQuotePolling();
 })();

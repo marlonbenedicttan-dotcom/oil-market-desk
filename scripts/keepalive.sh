@@ -1,21 +1,19 @@
 #!/bin/zsh
-# Keep the deployed instance warm so a visit doesn't start with a 20-30s cold start.
+# Warm the deployed instance for a session you are about to read.
 #
-# Why this exists: the Render *free* plan sleeps a web service after ~15 minutes of no traffic, and
-# waking it takes 20-30 seconds. Any HTTP request resets that idle timer, so a cheap ping every
-# 10 minutes keeps it awake. (The app shows an honest "waking the server" note when it does sleep.)
+# READ THIS FIRST: the Render free plan is 750 instance hours a MONTH across the workspace, and a month
+# is 720-744 hours. A ping loop that runs around the clock spends the whole allowance and the service
+# is SUSPENDED before the month ends (that happened on 30 Nov 2026). Do NOT schedule this script, and
+# do not point an uptime monitor at /health: the free tier cannot be kept awake 24/7.
+#
+# The scheduled wake is workers/keepalive (Cloudflare), and it only runs 06:00-24:00 SGT. This script is
+# for the edge case: you want the desk warm outside that window, for as long as you are actually using
+# it. Stop it when you are done.
 #
 # Usage
-#   ./scripts/keepalive.sh                       # one ping
-#   ./scripts/keepalive.sh --loop                # ping every 10 min until you stop it
+#   ./scripts/keepalive.sh                       # one ping (wakes the instance, ~20-30s)
+#   ./scripts/keepalive.sh --loop                # ping every 10 min UNTIL YOU STOP IT (not a daemon)
 #   UPTIME_URL=https://example.com/health ./scripts/keepalive.sh
-#
-# Schedule it (cron, every 10 minutes):
-#   crontab -e
-#   */10 * * * * $HOME/projects/oil-basis/scripts/keepalive.sh >> /tmp/watchtower-keepalive.log 2>&1
-#
-# Or, with no machine of your own running: point a free uptime monitor at the same URL
-# (UptimeRobot / cron-job.org, 10-minute interval) — see the "Keep the service awake" note in HANDOFF.md.
 set -u
 
 URL="${UPTIME_URL:-https://oil-market-desk.onrender.com/health}"

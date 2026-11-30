@@ -83,7 +83,8 @@
     "build:za": "node scripts/build-southafrica.mjs && node scripts/fetch-southafrica-profiles.mjs && node scripts/build-southafrica.mjs --skip-prices --skip-fin",
     "test:code": "node scripts/run-tests.mjs code",
     "ledger:refresh": "node scripts/build-refresh-ledger.mjs",
-    "audit:charts": "node scripts/audit-company-charts.mjs"
+    "audit:charts": "node scripts/audit-company-charts.mjs",
+    "audit:render": "node scripts/render-audit.mjs"
   },
   "engines": {
     "node": ">=22"
