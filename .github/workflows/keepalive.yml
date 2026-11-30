@@ -6,7 +6,7 @@ name: keepalive
 #
 # Why the window: Render's free plan is 750 instance hours a month and a month is 720–744 hours, so a
 # 24/7 keepalive spends the whole allowance and suspends the service before the month is out
-# (30 Nov 2026). The Worker pings only 06:00–24:00 SGT.
+# (30 Nov 2026). The Worker pings only inside a month-sized wake window (04:00–24:00 SGT for 31 days).
 #
 # Use this workflow to wake the desk outside that window (or if the Worker is down). It is not on a
 # schedule on purpose: a free service that is allowed to sleep costs almost nothing.

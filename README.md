@@ -161,7 +161,7 @@ docker run -p 4173 -e EIA_API_KEY=... watchtower
 
 So the keepalive is a **wake window**, not a heartbeat:
 
-- `workers/keepalive/` — Cloudflare Worker cron, **live** at https://watchtower-keepalive.marlonbenedicttan.workers.dev, pinging `/health` every five minutes **only between 06:00 and 24:00 SGT** (≈558 h in a 31-day month, ~190 h of headroom for deploys and restarts). Outside the window the service sleeps and the first visit waits ~20–30 s.
+- `workers/keepalive/` — Cloudflare Worker cron, **live** at https://watchtower-keepalive.marlonbenedicttan.workers.dev, pinging `/health` every five minutes inside a **wake window sized from the month**: 04:00–24:00 SGT in a 31-day month (20 h ≈ 620 h), 03:00–24:00 in a 30-day month (21 h ≈ 630 h). The cap is 640 h, which reserves ~110 h for zero-downtime deploy overlaps and restarts. Outside the window the service sleeps and the first visit waits ~20–30 s.
 - `.github/workflows/keepalive.yml` — **manual only** (`workflow_dispatch`), for waking the desk outside the window or if the Worker is down.
 - `scripts/keepalive.sh` — a one-off ping from your machine.
 

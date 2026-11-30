@@ -15,10 +15,11 @@ services:
     # "build green, deploy red" failures. The Dockerfile is kept for local/other hosts.
     runtime: node
     plan: free             # free tier (sleeps after ~15 min idle, wakes on visit in 20-30s)
-                           # 750 instance hours a MONTH across the workspace, and a month is 720-744
+                           # 750 instance hours a MONTH across the workspace, and a month is 672-744
                            # hours: do NOT keep this awake around the clock or the service is
-                           # suspended (30 Nov 2026). The Cloudflare Worker pings /health only
-                           # 06:00-24:00 SGT; outside that window the service is meant to sleep.
+                           # suspended (30 Nov 2026). The Cloudflare Worker pings /health only inside
+                           # a month-sized wake window (04:00-24:00 SGT for 31 days = 620 h, capped at
+                           # 640 h so ~110 h remain for deploy overlaps); outside it the service sleeps.
     buildCommand: "true"   # no build: data and client are committed
     startCommand: "node server.js"
     # Deploy only when the branch's GitHub checks pass. A broken commit never reaches production, and

@@ -1,0 +1,35 @@
+name: render-audit
+
+# The 750 free instance hours are per WORKSPACE, so one forgotten duplicate service or one PR preview
+# suspends everything even when the wake window is correct. This lists what is actually running and
+# fails if there is more than one free compute service or previews are enabled.
+#
+# Needs a read-only RENDER_API_KEY repo secret (Dashboard → Account Settings → API Keys). Without the
+# secret the job skips — it never turns into a red run for a missing optional key.
+on:
+  schedule:
+    - cron: '17 1 * * 1'   # Monday 09:17 SGT
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Audit free instance-hour consumers
+        env:
+          RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+        run: |
+          if [ -z "$RENDER_API_KEY" ]; then
+            echo "RENDER_API_KEY is not set — skipping the audit."
+            echo "Add a read-only key under Settings → Secrets and variables → Actions."
+            exit 0
+          fi
+          node scripts/render-audit.mjs

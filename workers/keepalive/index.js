@@ -1,15 +1,20 @@
 // Keep the watchtower warm while it is actually being read — and let it sleep when it isn't.
 //
-// Render's free plan gives the whole workspace 750 instance hours a month, and a month is 720–744
+// Render's free plan gives the whole workspace 750 instance hours a month, and a month is 672–744
 // hours. A five-minute ping around the clock therefore spends the entire allowance and the service is
-// suspended before the month ends (it happened on 30 Nov 2026: 24/7 awake = ~720 h, plus a duplicate
-// service and deploy restarts). The free tier cannot run 24/7 — that is arithmetic, not a setting.
+// suspended before the month ends (it happened on 30 Nov 2026: 24/7 awake = ~720 h, plus deploy
+// restarts). The free tier cannot run 24/7 — that is arithmetic, not a setting.
 //
-// So the ping runs only inside a wake window in Singapore time: 06:00–24:00, 18 hours a day. That is
-// ~558 hours in a 31-day month, leaving ~190 for deploys and restarts. Outside the window the service
-// sleeps; the first visit after 06:00 shows the loading beacon for ~20–30 s while it boots.
+// So the ping runs inside a wake window, sized from the month itself:
 //
-// The window also covers the 07:00 SGT digest (23:00 UTC), which needs the process awake to send.
+//   31-day month → 20 h/day (04:00–24:00 SGT) ≈ 620 h
+//   30-day month → 21 h/day (03:00–24:00 SGT) ≈ 630 h
+//   28-day month → 22 h/day (02:00–24:00 SGT) ≈ 616 h
+//
+// MONTH_CAP_HOURS = 640 leaves ~110 h for zero-downtime deploy overlaps and restarts, which is the
+// real second consumer (~12–14 bot commits a day, each a deploy). The window always sleeps the quiet
+// 02:00–04:00 block and always includes 05:00 SGT (the US close) and 07:00 SGT (the digest, 23:00
+// UTC), which need the process awake.
 //
 // Deploy (one command, after `npx wrangler login`):
 //   cd workers/keepalive && npx wrangler deploy
@@ -19,10 +24,14 @@
 const TARGET = 'https://oil-market-desk.onrender.com/health';
 
 // Singapore is UTC+8 all year, so the hour is arithmetic rather than a timezone database.
-const WAKE_FROM_HOUR = 6;    // 06:00 SGT
-const WAKE_TO_HOUR = 24;     // midnight SGT
-const sgtHour = () => (new Date().getUTCHours() + 8) % 24;
-const awake = () => { const h = sgtHour(); return h >= WAKE_FROM_HOUR && h < WAKE_TO_HOUR; };
+const MONTH_CAP_HOURS = 640;   // keep >=110 h of the 750 for deploys/restarts
+const sgtNow = () => new Date(Date.now() + 8 * 3600e3);
+const sgtHour = () => sgtNow().getUTCHours();
+const daysThisMonth = () =>
+  new Date(Date.UTC(sgtNow().getUTCFullYear(), sgtNow().getUTCMonth() + 1, 0)).getUTCDate();
+const windowHours = () => Math.min(24, Math.max(18, Math.floor(MONTH_CAP_HOURS / daysThisMonth())));
+const wakeFromHour = () => 24 - windowHours();
+const awake = () => { const h = sgtHour(); return h >= wakeFromHour() && h < 24; };
 
 async function ping() {
   const t0 = Date.now();
@@ -41,14 +50,16 @@ async function ping() {
 export default {
   async scheduled(event, env, ctx) {
     if (!awake()) {
-      console.log(`sleep window (${sgtHour()}:xx SGT) — no ping, the instance may sleep`);
+      console.log(`sleep window (${sgtHour()}:xx SGT, wake from ${wakeFromHour()}:00) — no ping`);
       return;
     }
     ctx.waitUntil(ping());
   },
   // A manual request always pings: that is how you warm the desk outside the window.
   async fetch() {
-    const line = `${awake() ? 'wake window' : 'outside the window (manual wake)'} · ${await ping()}`;
-    return new Response(line, { headers: { 'content-type': 'text/plain' } });
+    const state = awake()
+      ? `wake window ${wakeFromHour()}:00–24:00 SGT (${windowHours()} h/day)`
+      : `outside the window ${wakeFromHour()}:00–24:00 SGT (manual wake)`;
+    return new Response(`${state} · ${await ping()}`, { headers: { 'content-type': 'text/plain' } });
   },
 };

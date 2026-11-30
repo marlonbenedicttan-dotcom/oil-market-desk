@@ -6,7 +6,8 @@
 # is SUSPENDED before the month ends (that happened on 30 Nov 2026). Do NOT schedule this script, and
 # do not point an uptime monitor at /health: the free tier cannot be kept awake 24/7.
 #
-# The scheduled wake is workers/keepalive (Cloudflare), and it only runs 06:00-24:00 SGT. This script is
+# The scheduled wake is workers/keepalive (Cloudflare), and it runs only inside a month-sized window
+# (04:00-24:00 SGT for 31 days, 03:00-24:00 for 30 days; capped at 640 h/month). This script is
 # for the edge case: you want the desk warm outside that window, for as long as you are actually using
 # it. Stop it when you are done.
 #

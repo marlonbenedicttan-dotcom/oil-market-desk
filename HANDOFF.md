@@ -4551,8 +4551,10 @@ structural, and it is arithmetic:
 
 What is now in place (all of it is the budget rule, not a preference):
 
-- `workers/keepalive/index.js` pings only **06:00–24:00 SGT** (18 h/day = 558 h in a 31-day month,
-  ~190 h of headroom). It also covers the 07:00 SGT digest, which needs the process awake.
+- `workers/keepalive/index.js` pings only inside a **wake window sized from the month**: 04:00–24:00
+  SGT in a 31-day month (20 h ≈ 620 h), 03:00–24:00 in a 30-day month (21 h ≈ 630 h), 02:00–24:00 in
+  February (22 h ≈ 616 h). `MONTH_CAP_HOURS = 640` reserves ~110 h for deploy overlaps and restarts.
+  The window always includes 05:00 SGT (US close) and 07:00 SGT (digest, 23:00 UTC).
 - `.github/workflows/keepalive.yml` is **manual only** (`workflow_dispatch`) — a fallback, not a cron.
 - The client no longer pings `/health`. Every background timer (headlines, slow feeds, live refresh)
   is gated on `document.visibilityState`, so a hidden tab costs nothing. The live refresh is 180 s,
@@ -4560,9 +4562,9 @@ What is now in place (all of it is the budget rule, not a preference):
 - `README.md`, `render.yaml` and `scripts/keepalive.sh` now say "wake window", not "keep it awake".
 
 Deploying the Worker is a manual step after editing it: `cd workers/keepalive && npx wrangler deploy`.
-Done on 2026-12-01 (version `f7adfcd0`). The cron stays `*/5 * * * *`; the Worker itself skips every
-tick outside 06:00–24:00 SGT, so the schedule is harmless and the window lives in one file. Verified
-live: the Worker answers `outside the window (manual wake) · … -> 200` at 01:25 SGT.
+Done on 2026-12-01 (version `f7adfcd0`, then the month-sized cap in the same day's follow-up). The
+cron stays `*/5 * * * *`; the Worker itself skips every tick outside the window, so the schedule is
+harmless and the window lives in one file. Verified live outside the window.
 
 `render.yaml` now sets `previews: generation: off` (a preview environment is a second free instance),
 and `npm run audit:render` (needs `RENDER_API_KEY`) lists every service **including previews** and
