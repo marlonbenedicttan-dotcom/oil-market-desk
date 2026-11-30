@@ -18,7 +18,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { barDateOf, companyKey, priceDateOf, sessionStats } from './price-freshness.mjs';
+import { barDateOf, companyKey, priceDateOf, sessionStats, sessionsBehind } from './price-freshness.mjs';
 
 const MARKETS = {
   au: {
@@ -207,14 +207,25 @@ function run(id) {
   // dates only, so its "behind" count measures something else and the jump would be an artefact.
   const comparable = was.some((c) => c && c.priceBar);
   const jump = comparable ? nowPrices.behindShare - wasPrices.behindShare : 0;
-  const partial = nowPrices.behindShare > spec.maxBehind || jump > spec.maxJump;
+  // A jump against HEAD is only meaningful when HEAD is the previous session. When a market has been
+  // deferred for days, HEAD's session is several sessions old and the jump measures that age, not a
+  // partial fetch — Brazil on 28 Nov was 3.5% missed (under the 6% absolute limit) but +3.5pt on a
+  // seven-day-old HEAD, so the guard refused a build that was strictly better than what was live.
+  // Keep the absolute limit always; apply the jump rule only when the session advanced by one day.
+  const sessionGap = sessionsBehind(wasPrices.session, nowPrices.session);
+  const jumpApplies = comparable && (sessionGap == null || sessionGap <= 1);
+  const partial = nowPrices.behindShare > spec.maxBehind || (jumpApplies && jump > spec.maxJump);
   check(
     'companies with a bar for the latest session',
     !partial,
     `${nowPrices.onSession}/${nowPrices.total} on ${nowPrices.session} · ${(nowPrices.behindShare * 100).toFixed(1)}% missed`
       + ` · ${(nowPrices.noCloseShare * 100).toFixed(1)}% no close yet`
       + ` (limit ${(spec.maxBehind * 100).toFixed(0)}%, `
-      + (comparable ? `+${(spec.maxJump * 100).toFixed(0)}pt on HEAD's ${(wasPrices.behindShare * 100).toFixed(1)}%)` : 'first build with bar dates)'),
+      + (jumpApplies
+        ? `+${(spec.maxJump * 100).toFixed(0)}pt on HEAD's ${(wasPrices.behindShare * 100).toFixed(1)}%)`
+        : comparable
+          ? `HEAD ${sessionGap} session(s) old — jump not compared)`
+          : 'first build with bar dates)'),
   );
   check(
     'total market cap',

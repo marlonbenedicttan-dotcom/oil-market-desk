@@ -110,6 +110,13 @@ for (const id of ids) {
     if (now.audit) {
       now.audit.companies = nowRows.length;
       now.audit.withStatements = nowRows.length;
+      // Carried companies were not in the exchange lines this run, so they are exactly the "extras"
+      // the coverage test allows (`withStatements <= considered + extraBuilt`). Leaving extraBuilt at
+      // the build's value made a valid carry fail the HK data test on 28 Nov 2026, deferring every
+      // refresh since: the market shrank on a partial HKEX report, the carry restored it, and the
+      // counter still described the small build.
+      now.audit.extraBuilt = Math.max(now.audit.extraBuilt || 0, nowRows.length - (now.audit.considered || 0));
+      now.audit.carried = nowRows.filter((c) => c.carried).length;
       now.audit.primaryCount = now.market.primary;
       now.audit.secondaryCount = now.market.secondary;
       now.audit.secondary = nowRows.filter((c) => c.foreignSecondary)

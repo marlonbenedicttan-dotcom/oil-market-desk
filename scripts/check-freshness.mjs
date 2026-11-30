@@ -12,7 +12,7 @@
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { sessionStats, sessionsBehind, buildGapStale, buildGapHours } from './price-freshness.mjs';
+import { sessionStats, sessionsBehind, buildGapHours } from './price-freshness.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MARKET = process.env.MARKET_URL || 'https://oil-market-desk.onrender.com';
@@ -84,9 +84,13 @@ for (const [label, file, maxBehind = 0.10] of PRICE_MARKETS) {
     const buildH = Number.isFinite(Date.parse(d.updated)) ? (now - Date.parse(d.updated)) / 36e5 : null;
     // A build can run every night and still carry yesterday's (or last week's) prices. That is what
     // happened when a fundamentals-only pass rewrote `updated`: the file looked fresh while every
-    // quote was days old. Compare the session age with the build age; more than 60h apart means the
-    // build did not bring a new session.
-    const staleGap = buildGapStale(s.session, d.updated, now);
+    // quote was days old. Compare the session with the build in TRADING days, not hours: a Monday
+    // 03:00 build carrying Friday's close is 75 h apart and perfectly current (the weekend is not a
+    // missed session). The raw-hour rule made the US row red every Monday and kept the stale issue
+    // open when nothing was actually wrong.
+    const buildDay = String(d.updated || '').slice(0, 10);
+    const buildLag = sessionsBehind(s.session, buildDay);
+    const staleGap = buildLag != null && buildLag > 1;
     // Two different lags, two different owners:
     //   missed    — we have no bar for the session: a partial fetch, and ours to fix.
     //   no close  — the source sent the bar but not the close: nothing a retry can do. Those rows are
@@ -100,7 +104,7 @@ for (const [label, file, maxBehind = 0.10] of PRICE_MARKETS) {
       `session ${s.session} · ${lag} session${lag === 1 ? '' : 's'} old · ${s.behind} missed (${(s.behindShare * 100).toFixed(1)}%)`
         + ` · ${s.noClose} no close yet (${(s.noCloseShare * 100).toFixed(1)}%)`
         + (buildH == null ? ' · no build timestamp' : ` · build ${buildH.toFixed(1)}h old`)
-        + (staleGap ? ` · prices ${buildGapHours(s.session, d.updated, now).toFixed(0)}h older than the build` : ''),
+        + (staleGap ? ` · prices ${buildGapHours(s.session, d.updated, now).toFixed(0)}h older than the build (${buildLag} trading sessions)` : ''),
       ours && source ? 'skip' : 'data');
   } catch (e) { add(label, false, `unreadable: ${e.message}`); }
 }
@@ -144,17 +148,15 @@ try {
   const seen = Object.values(st.filings || {}).map((x) => x.date).filter(Boolean).sort().pop();
   if (!seen) add('Newest filing tracked', false, 'no filings recorded');
   else {
-    // Walk back to the last weekday: EDGAR does not accept during the weekend.
+    // The last weekday EDGAR was open (weekends only; holidays are not modelled).
     let d = new Date(now);
-    for (let i = 0; i < 8; i++) {
-      if (d.getUTCDay() === 0) d = new Date(d - DAY);
-      else if (d.getUTCDay() === 6) d = new Date(d - DAY);
-      else break;
-      d = new Date(d - DAY);
-    }
+    while (d.getUTCDay() === 0 || d.getUTCDay() === 6) d = new Date(d - DAY);
     const newestTrading = d.toISOString().slice(0, 10);
-    const lag = (Date.parse(newestTrading) - Date.parse(seen)) / DAY;
-    add('Newest filing tracked', lag <= 1, `last filing ${seen} · newest weekday ${newestTrading} · ${lag}d behind`);
+    // Trading days, not calendar days: Friday's last filing is current when the check runs on Monday
+    // (EDGAR accepts nothing over the weekend). The calendar count read "3d behind" every Monday.
+    const lag = sessionsBehind(seen, newestTrading);
+    add('Newest filing tracked', lag != null && lag <= 1,
+      `last filing ${seen} · newest weekday ${newestTrading} · ${lag} trading day${lag === 1 ? '' : 's'} behind`);
   }
 } catch (e) { add('Newest filing tracked', false, `unreadable: ${e.message}`); }
 

@@ -113,8 +113,14 @@ export function deriveListing({ companies, fx = null, baseCurrency = 'HKD' }) {
     // reporter both sides are converted at the current rate — an approximation, and the honest one
     // available without a five-year FX history.
     const yearEnd = c.yearEnd || {};
+    // FIVE-year band, literally. The vendor page is five years today, but merge-history appends older
+    // filed years after the build; iterating every stored year made the deep audit recompute a wider
+    // distribution than the build published (South Africa, 8 companies, 28 Nov 2026: PPH 5 vs 6,
+    // SAP max 46.41 vs 132.28). Take the most recent five, which is exactly the vendor's table at
+    // build time, so the stored band and the re-derivation agree no matter how much history is kept.
+    const bandYears = annual.slice(-5);
     const pes = [];
-    for (const r of annual) {
+    for (const r of bandYears) {
       const y = String(r.end).slice(0, 4);
       // The price at the fiscal year end, when the build had the series; the calendar year-end is only
       // a fallback (a June-year company would otherwise pair a December price with a June EPS).
