@@ -78,7 +78,10 @@ const today = new Date(now).toISOString().slice(0, 10);
 for (const [label, file, maxBehind = 0.10] of PRICE_MARKETS) {
   try {
     const d = JSON.parse(readFileSync(join(ROOT, 'data', file), 'utf8'));
-    const s = sessionStats(Array.isArray(d.companies) ? d.companies : []);
+    // A carried company was not fetched this run (the source omitted it), so it cannot count as a
+    // missed quote. The pre-publish guard excludes carried rows for the same reason; including them
+    // here made Hong Kong read 11.4% "missed" on a build that had just published its session.
+    const s = sessionStats((Array.isArray(d.companies) ? d.companies : []).filter((c) => !c.carried));
     if (!s.session) { add(label, false, 'no priced company'); continue; }
     const lag = sessionsBehind(s.session, today);
     const buildH = Number.isFinite(Date.parse(d.updated)) ? (now - Date.parse(d.updated)) / 36e5 : null;
