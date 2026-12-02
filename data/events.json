@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-02T05:14:56.358Z",
+ "updated": "2026-12-02T06:22:36.701Z",
  "events": [
   {
    "date": "2026-11-03",
@@ -16374,17 +16374,6 @@
   {
    "date": "2027-02-26",
    "kind": "earnings",
-   "ticker": "TJX",
-   "name": "TJX COMPANIES INC /DE/",
-   "label": "TJX · quarterly report expected",
-   "detail": "period ends 2027-01-30 · filed 27 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.226066,
-   "days": 86
-  },
-  {
-   "date": "2027-02-26",
-   "kind": "earnings",
    "ticker": "TOL",
    "name": "Toll Brothers, Inc.",
    "label": "TOL · quarterly report expected",
@@ -16491,6 +16480,17 @@
    "basis": "expected",
    "weight": 0.023304,
    "days": 89
+  },
+  {
+   "date": "2027-03-02",
+   "kind": "earnings",
+   "ticker": "TJX",
+   "name": "TJX COMPANIES INC /DE/",
+   "label": "TJX · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 31 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.226066,
+   "days": 90
   },
   {
    "date": "2027-03-02",

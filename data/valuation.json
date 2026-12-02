@@ -1,7 +1,7 @@
 {
- "updated": "2026-11-28T17:02:59.828Z",
+ "updated": "2026-12-02T05:56:53.376Z",
  "index": {
-  "pe": 22.8,
+  "pe": 23.2,
   "years": [
    {
     "fy": 2020,
@@ -40,7 +40,7 @@
  },
  "sectors": {
   "Consumer": {
-   "pe": 23.5,
+   "pe": 23.4,
    "years": [
     {
      "fy": 2021,
@@ -74,7 +74,7 @@
    "companies": 342
   },
   "Technology": {
-   "pe": 23.4,
+   "pe": 24.2,
    "years": [
     {
      "fy": 2021,
@@ -108,7 +108,7 @@
    "companies": 159
   },
   "Healthcare": {
-   "pe": 31.2,
+   "pe": 30.6,
    "years": [
     {
      "fy": 2021,
@@ -142,7 +142,7 @@
    "companies": 109
   },
   "Financials": {
-   "pe": 14,
+   "pe": 13.9,
    "years": [
     {
      "fy": 2021,
@@ -176,7 +176,7 @@
    "companies": 231
   },
   "Energy": {
-   "pe": 12.8,
+   "pe": 13,
    "years": [
     {
      "fy": 2021,
@@ -210,7 +210,7 @@
    "companies": 45
   },
   "Industrials": {
-   "pe": 31.7,
+   "pe": 32.6,
    "years": [
     {
      "fy": 2020,
@@ -248,7 +248,7 @@
    "companies": 207
   },
   "Telecom": {
-   "pe": 17,
+   "pe": 17.6,
    "years": [
     {
      "fy": 2021,
@@ -282,7 +282,7 @@
    "companies": 16
   },
   "Materials": {
-   "pe": 41.4,
+   "pe": 40.7,
    "years": [
     {
      "fy": 2021,
@@ -316,7 +316,7 @@
    "companies": 6
   },
   "Utilities": {
-   "pe": 21.1,
+   "pe": 21.4,
    "years": [
     {
      "fy": 2021,
@@ -346,11 +346,11 @@
    "min": 18,
    "median": 23.6,
    "max": 27.8,
-   "percentile": 33,
+   "percentile": 50,
    "companies": 66
   },
   "Mining": {
-   "pe": 14.7,
+   "pe": 14.9,
    "years": [
     {
      "fy": 2021,
@@ -380,7 +380,7 @@
    "companies": 3
   },
   "Real estate": {
-   "pe": 29.6,
+   "pe": 29.2,
    "years": [
     {
      "fy": 2021,
@@ -410,7 +410,7 @@
    "min": 13.2,
    "median": 33.1,
    "max": 36.1,
-   "percentile": 50,
+   "percentile": 33,
    "companies": 79
   }
  }
