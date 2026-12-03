@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T09:02:58.374Z",
+ "updated": "2026-12-03T10:49:37.382Z",
  "events": [
   {
    "date": "2026-11-04",
@@ -80,17 +80,6 @@
    "basis": "confirmed",
    "weight": 0,
    "days": -17
-  },
-  {
-   "date": "2026-12-04",
-   "kind": "earnings",
-   "ticker": "BBY",
-   "name": "BEST BUY CO INC",
-   "label": "BBY · quarterly report expected",
-   "detail": "period ends 2026-10-31 · filed 34 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.030122,
-   "days": 1
   },
   {
    "date": "2026-12-04",
@@ -238,17 +227,6 @@
   {
    "date": "2026-12-09",
    "kind": "earnings",
-   "ticker": "SIG",
-   "name": "SIGNET JEWELERS LTD",
-   "label": "SIG · quarterly report expected",
-   "detail": "period ends 2026-10-31 · filed 39 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.009301,
-   "days": 6
-  },
-  {
-   "date": "2026-12-09",
-   "kind": "earnings",
    "ticker": "URBN",
    "name": "URBAN OUTFITTERS INC",
    "label": "URBN · quarterly report expected",
@@ -310,17 +288,6 @@
    "detail": "period ends 2026-11-01 · filed 39 days after quarter end, historically",
    "basis": "expected",
    "weight": 2.016421,
-   "days": 7
-  },
-  {
-   "date": "2026-12-10",
-   "kind": "earnings",
-   "ticker": "M",
-   "name": "Macy's, Inc.",
-   "label": "M · quarterly report expected",
-   "detail": "period ends 2026-10-31 · filed 40 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.011003,
    "days": 7
   },
   {
@@ -498,28 +465,6 @@
    "basis": "expected",
    "weight": 0.004126,
    "days": 21
-  },
-  {
-   "date": "2026-12-25",
-   "kind": "earnings",
-   "ticker": "DCI",
-   "name": "DONALDSON Co INC",
-   "label": "DCI · Q1 report expected",
-   "detail": "period ends 2026-10-30 · filed 56 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.015702,
-   "days": 22
-  },
-  {
-   "date": "2026-12-25",
-   "kind": "earnings",
-   "ticker": "CBRL",
-   "name": "CRACKER BARREL OLD COUNTRY STORE, INC",
-   "label": "CBRL · Q1 report expected",
-   "detail": "period ends 2026-10-30 · filed 56 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.002348,
-   "days": 22
   },
   {
    "date": "2026-12-25",
@@ -15011,17 +14956,6 @@
   {
    "date": "2027-02-09",
    "kind": "earnings",
-   "ticker": "VSTS",
-   "name": "Vestis Corp",
-   "label": "VSTS · quarterly report expected",
-   "detail": "period ends 2027-01-01 · filed 39 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.002745,
-   "days": 68
-  },
-  {
-   "date": "2027-02-09",
-   "kind": "earnings",
    "ticker": "TILE",
    "name": "INTERFACE INC",
    "label": "TILE · quarterly report expected",
@@ -16078,17 +16012,6 @@
   {
    "date": "2027-02-24",
    "kind": "earnings",
-   "ticker": "BOX",
-   "name": "BOX INC",
-   "label": "BOX · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 26 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.009393,
-   "days": 83
-  },
-  {
-   "date": "2027-02-24",
-   "kind": "earnings",
    "ticker": "CFFN",
    "name": "Capitol Federal Financial, Inc.",
    "label": "CFFN · Q1 report expected",
@@ -16186,28 +16109,6 @@
    "days": 84
   },
   {
-   "date": "2027-02-25",
-   "kind": "earnings",
-   "ticker": "OKTA",
-   "name": "Okta, Inc.",
-   "label": "OKTA · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 27 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.041814,
-   "days": 84
-  },
-  {
-   "date": "2027-02-25",
-   "kind": "earnings",
-   "ticker": "HQY",
-   "name": "HEALTHEQUITY, INC.",
-   "label": "HQY · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 27 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.012056,
-   "days": 84
-  },
-  {
    "date": "2027-02-26",
    "kind": "earnings",
    "ticker": "SNEX",
@@ -16238,17 +16139,6 @@
    "detail": "period ends 2027-01-29 · filed 28 days after quarter end, historically",
    "basis": "expected",
    "weight": 0.02023,
-   "days": 85
-  },
-  {
-   "date": "2027-02-26",
-   "kind": "earnings",
-   "ticker": "MRVL",
-   "name": "Marvell Technology, Inc.",
-   "label": "MRVL · quarterly report expected",
-   "detail": "period ends 2027-01-30 · filed 27 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.170801,
    "days": 85
   },
   {
@@ -16364,6 +16254,17 @@
   {
    "date": "2027-03-02",
    "kind": "earnings",
+   "ticker": "MRVL",
+   "name": "Marvell Technology, Inc.",
+   "label": "MRVL · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 31 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.170801,
+   "days": 89
+  },
+  {
+   "date": "2027-03-02",
+   "kind": "earnings",
    "ticker": "A",
    "name": "AGILENT TECHNOLOGIES, INC.",
    "label": "A · quarterly report expected",
@@ -16371,6 +16272,72 @@
    "basis": "expected",
    "weight": 0.068342,
    "days": 89
+  },
+  {
+   "date": "2027-03-02",
+   "kind": "earnings",
+   "ticker": "NTAP",
+   "name": "NetApp, Inc.",
+   "label": "NTAP · quarterly report expected",
+   "detail": "period ends 2027-01-29 · filed 32 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.048413,
+   "days": 89
+  },
+  {
+   "date": "2027-03-02",
+   "kind": "earnings",
+   "ticker": "VSTS",
+   "name": "Vestis Corp",
+   "label": "VSTS · Q1 report expected",
+   "detail": "period ends 2027-01-01 · filed 60 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.002745,
+   "days": 89
+  },
+  {
+   "date": "2027-03-02",
+   "kind": "earnings",
+   "ticker": "HQY",
+   "name": "HEALTHEQUITY, INC.",
+   "label": "HQY · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 31 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.012056,
+   "days": 89
+  },
+  {
+   "date": "2027-03-03",
+   "kind": "earnings",
+   "ticker": "BBY",
+   "name": "BEST BUY CO INC",
+   "label": "BBY · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 32 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.030122,
+   "days": 90
+  },
+  {
+   "date": "2027-03-03",
+   "kind": "earnings",
+   "ticker": "MDT",
+   "name": "Medtronic plc",
+   "label": "MDT · quarterly report expected",
+   "detail": "period ends 2027-01-29 · filed 33 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.199452,
+   "days": 90
+  },
+  {
+   "date": "2027-03-03",
+   "kind": "earnings",
+   "ticker": "M",
+   "name": "Macy's, Inc.",
+   "label": "M · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 32 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.011003,
+   "days": 90
   },
   {
    "date": "2027-03-03",
@@ -16386,12 +16353,12 @@
   {
    "date": "2027-03-03",
    "kind": "earnings",
-   "ticker": "NTAP",
-   "name": "NetApp, Inc.",
-   "label": "NTAP · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 33 days after quarter end, historically",
+   "ticker": "SIG",
+   "name": "SIGNET JEWELERS LTD",
+   "label": "SIG · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 32 days after quarter end, historically",
    "basis": "expected",
-   "weight": 0.048413,
+   "weight": 0.009301,
    "days": 90
   },
   {
@@ -16419,12 +16386,56 @@
   {
    "date": "2027-03-03",
    "kind": "earnings",
+   "ticker": "DCI",
+   "name": "DONALDSON Co INC",
+   "label": "DCI · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 32 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.015702,
+   "days": 90
+  },
+  {
+   "date": "2027-03-03",
+   "kind": "earnings",
+   "ticker": "CBRL",
+   "name": "CRACKER BARREL OLD COUNTRY STORE, INC",
+   "label": "CBRL · quarterly report expected",
+   "detail": "period ends 2027-01-29 · filed 33 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.002348,
+   "days": 90
+  },
+  {
+   "date": "2027-03-03",
+   "kind": "earnings",
+   "ticker": "OKTA",
+   "name": "Okta, Inc.",
+   "label": "OKTA · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 32 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.041814,
+   "days": 90
+  },
+  {
+   "date": "2027-03-03",
+   "kind": "earnings",
    "ticker": "OLLI",
    "name": "Ollie's Bargain Outlet Holdings, Inc.",
    "label": "OLLI · quarterly report expected",
    "detail": "period ends 2027-01-30 · filed 32 days after quarter end, historically",
    "basis": "expected",
    "weight": 0.007803,
+   "days": 90
+  },
+  {
+   "date": "2027-03-03",
+   "kind": "earnings",
+   "ticker": "BOX",
+   "name": "BOX INC",
+   "label": "BOX · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 32 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.009393,
    "days": 90
   },
   {
@@ -16437,17 +16448,6 @@
    "basis": "expected",
    "weight": 0.005424,
    "days": 90
-  },
-  {
-   "date": "2027-03-04",
-   "kind": "earnings",
-   "ticker": "MDT",
-   "name": "Medtronic plc",
-   "label": "MDT · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 34 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.199452,
-   "days": 91
   },
   {
    "date": "2027-03-04",
