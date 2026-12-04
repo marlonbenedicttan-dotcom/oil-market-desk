@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-04T11:19:48.954Z",
+ "checked": "2026-12-04T18:41:01.834Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 32,
+     "count": 27,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 32,
+   "warn": 27,
    "examples": {
     "market cap vs price × shares": [
-     "MCK (9.1%)",
-     "INTU (8.2%)",
-     "ABG (-8.4%)",
-     "ETR (8.7%)",
-     "PANW (10.3%)",
-     "OVV (8.1%)",
-     "PARR (8.8%)",
-     "BBWI (-8.7%)"
+     "KR (9.0%)",
+     "CRM (10.3%)",
+     "GEV (-8.2%)",
+     "ABG (-9.0%)",
+     "GLW (-9.1%)",
+     "PARR (8.4%)",
+     "VSXY (10.0%)",
+     "DLR (8.4%)"
     ]
    },
    "coverage": {
@@ -156,8 +156,8 @@
      "67230 (ROE 23.6% vs NP $-51.76B)",
      "95020 (ROE -7.6% vs NP $227.79B)",
      "49110 (ROE 8% vs NP $-40.68B)",
-     "95010 (ROE 9.7% vs NP $-454.26B)",
      "25790 (ROE 4.7% vs NP $-50.76B)",
+     "95010 (ROE 9.7% vs NP $-454.26B)",
      "41820 (ROE 3.5% vs NP $-40.32B)",
      "94680 (ROE -2% vs NP $1.28B)"
     ]
@@ -180,12 +180,6 @@
      "severity": "fail",
      "count": 0,
      "detail": "The cap must reproduce from the published count"
-    },
-    {
-     "check": "market cap vs Naver",
-     "severity": "warn",
-     "count": 1,
-     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
     },
     {
      "check": "market cap vs Naver",
@@ -237,20 +231,17 @@
     }
    ],
    "fail": 0,
-   "warn": 239,
+   "warn": 238,
    "examples": {
-    "market cap vs Naver": [
-     "—"
-    ],
     "share count differs from the filing": [
-     "207940 (filing 46,239,518 → listed 48,560,949)",
+     "207940 (filing 46,239,518 → listed 48,560,916)",
      "032830 (filing 179,574,779 → listed 200,000,000)",
-     "068270 (filing 218,613,124 → listed 231,598,169)",
-     "034730 (filing 55,086,352 → listed 72,502,660)",
-     "035420 (filing 149,579,777 → listed 158,873,223)",
-     "010120 (filing 29,738,491 → listed 150,087,057)",
-     "000810 (filing 39,828,296 → listed 44,647,518)",
-     "006800 (filing 436,049,860 → listed 542,043,243)"
+     "068270 (filing 218,613,124 → listed 232,129,195)",
+     "034730 (filing 55,086,352 → listed 72,502,674)",
+     "035420 (filing 149,579,777 → listed 158,685,117)",
+     "000810 (filing 39,828,296 → listed 44,647,425)",
+     "010120 (filing 29,738,491 → listed 150,000,000)",
+     "006800 (filing 436,049,860 → listed 543,019,157)"
     ]
    },
    "coverage": {
@@ -261,10 +252,10 @@
     "peFY": 92,
     "pb": 725,
     "roe": 723,
-    "naverMatched": 0
+    "naverMatched": 729
    }
   }
  },
  "failures": 0,
- "warnings": 300
+ "warnings": 294
 }
