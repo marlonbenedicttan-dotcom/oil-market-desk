@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-05T04:02:00.975Z",
+ "checked": "2026-12-05T17:25:48.637Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 27,
+     "count": 25,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 27,
+   "warn": 25,
    "examples": {
     "market cap vs price × shares": [
-     "KR (9.0%)",
-     "CRM (10.3%)",
-     "GEV (-8.2%)",
-     "ABG (-9.0%)",
-     "GLW (-9.1%)",
-     "PARR (8.4%)",
-     "VSXY (10.0%)",
-     "DLR (8.4%)"
+     "NVDA (8.5%)",
+     "CRM (8.4%)",
+     "ABG (-8.4%)",
+     "OVV (8.1%)",
+     "PARR (8.5%)",
+     "BBWI (-8.7%)",
+     "CVI (9.3%)",
+     "DLR (10.1%)"
     ]
    },
    "coverage": {
@@ -108,7 +108,7 @@
     {
      "check": "P/B vs the filing’s equity",
      "severity": "warn",
-     "count": 0,
+     "count": 3,
      "detail": "JPX values equity at a later filing date"
     },
     {
@@ -149,8 +149,13 @@
     }
    ],
    "fail": 0,
-   "warn": 29,
+   "warn": 32,
    "examples": {
+    "P/B vs the filing’s equity": [
+     "23530 (-11.1%)",
+     "36620 (5.8%)",
+     "18730 (10.7%)"
+    ],
     "ROE sign disagrees with the fiscal-year profit": [
      "45020 (ROE 0.6% vs NP $-152.39B)",
      "67230 (ROE 23.6% vs NP $-51.76B)",
@@ -180,12 +185,6 @@
      "severity": "fail",
      "count": 0,
      "detail": "The cap must reproduce from the published count"
-    },
-    {
-     "check": "market cap vs Naver",
-     "severity": "warn",
-     "count": 1,
-     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
     },
     {
      "check": "market cap vs Naver",
@@ -237,11 +236,8 @@
     }
    ],
    "fail": 0,
-   "warn": 239,
+   "warn": 238,
    "examples": {
-    "market cap vs Naver": [
-     "—"
-    ],
     "share count differs from the filing": [
      "207940 (filing 46,239,518 → listed 48,560,916)",
      "032830 (filing 179,574,779 → listed 200,000,000)",
@@ -261,7 +257,7 @@
     "peFY": 92,
     "pb": 725,
     "roe": 723,
-    "naverMatched": 0
+    "naverMatched": 729
    }
   }
  },
