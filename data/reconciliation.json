@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-06T02:34:54.297Z",
+ "generated": "2026-12-07T02:47:10.385Z",
  "summary": {
   "usable": 1428,
   "match": 106,
-  "close": 715,
-  "diverge": 556,
+  "close": 714,
+  "diverge": 557,
   "diverge-immaterial": 31,
   "definition": 20,
   "period-mismatch": 60,
@@ -19624,8 +19624,8 @@
    "our": {
     "revenue": 5547236000,
     "netIncome": 191983000,
-    "assets": 4278821000,
-    "equity": 1763818000,
+    "assets": 4359399000,
+    "equity": 1805348000,
     "marketCap": 3509823460,
     "price": 20.945,
     "shares": 169867736
@@ -19639,16 +19639,16 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.06290073831085713,
-    "equity": 0.040063657361473805
+    "assets": 0.08022183791848372,
+    "equity": 0.062145913142507704
    },
    "abs": {
     "revenue": 5547236000,
     "netIncome": 191983000,
-    "assets": 269141000,
-    "equity": 70665000
+    "assets": 349719000,
+    "equity": 112195000
    },
-   "worst": 0.06290073831085713,
+   "worst": 0.08022183791848372,
    "status": "close"
   },
   {
@@ -20429,8 +20429,8 @@
    "our": {
     "revenue": 5266292000,
     "netIncome": 506921000,
-    "assets": 3594856000,
-    "equity": 1354521000,
+    "assets": 3839862000,
+    "equity": 1429693000,
     "marketCap": 7818958306,
     "price": 184.26,
     "shares": 40728458
@@ -20444,16 +20444,16 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.014738281589026098,
-    "equity": 0.03516929684912333
+    "assets": 0.07760383055432721,
+    "equity": 0.018044433315404076
    },
    "abs": {
     "revenue": 5266292000,
     "netIncome": 506921000,
-    "assets": 52982000,
-    "equity": 49374000
+    "assets": 297988000,
+    "equity": 25798000
    },
-   "worst": 0.03516929684912333,
+   "worst": 0.07760383055432721,
    "status": "close"
   },
   {
@@ -26883,8 +26883,8 @@
    "our": {
     "revenue": 3219500000,
     "netIncome": 309085000,
-    "assets": 3960790000,
-    "equity": 1718520000,
+    "assets": 3974278000,
+    "equity": 1672974000,
     "marketCap": 16497879438,
     "price": 88.27,
     "shares": 200272740
@@ -26898,16 +26898,16 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.0635434029624901,
-    "equity": 0.10392007591953363
+    "assets": 0.06035441122578052,
+    "equity": 0.12766891574808897
    },
    "abs": {
     "revenue": 3219500000,
     "netIncome": 309085000,
-    "assets": 268760000,
-    "equity": 199300000
+    "assets": 255272000,
+    "equity": 244846000
    },
-   "worst": 0.10392007591953363,
+   "worst": 0.12766891574808897,
    "status": "diverge"
   },
   {
@@ -27058,8 +27058,8 @@
    "our": {
     "revenue": 3195311000,
     "netIncome": 908906000,
-    "assets": 9060223000,
-    "equity": 7431449000,
+    "assets": 9411162000,
+    "equity": 8128872000,
     "marketCap": 44465027476,
     "price": 274.63,
     "shares": 164381855
@@ -27073,17 +27073,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.008926932593160235,
-    "equity": 0.029159454636639503
+    "assets": 0.0458837070278888,
+    "equity": 0.11245348678143782
    },
    "abs": {
     "revenue": 3195311000,
     "netIncome": 908906000,
-    "assets": 80880000,
-    "equity": 216697000
+    "assets": 431819000,
+    "equity": 914120000
    },
-   "worst": 0.029159454636639503,
-   "status": "close"
+   "worst": 0.11245348678143782,
+   "status": "diverge"
   },
   {
    "ticker": "TER",
