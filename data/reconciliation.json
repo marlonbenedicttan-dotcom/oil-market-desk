@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-07T02:47:10.385Z",
+ "generated": "2026-12-08T07:25:17.199Z",
  "summary": {
   "usable": 1428,
   "match": 106,
-  "close": 714,
-  "diverge": 557,
+  "close": 713,
+  "diverge": 558,
   "diverge-immaterial": 31,
   "definition": 20,
   "period-mismatch": 60,
@@ -6534,8 +6534,8 @@
    "our": {
     "revenue": 22750559000,
     "netIncome": 2145044000,
-    "assets": 15982280000,
-    "equity": 6743184000,
+    "assets": 16653541000,
+    "equity": 6920091000,
     "marketCap": 65481498488,
     "price": 204.98,
     "shares": 329929197
@@ -6549,17 +6549,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.027126480076684927,
-    "equity": 0.0824152210587758
+    "assets": 0.06634048578617605,
+    "equity": 0.10587259618406752
    },
    "abs": {
     "revenue": 22750559000,
     "netIncome": 2145044000,
-    "assets": 433543000,
-    "equity": 555741000
+    "assets": 1104804000,
+    "equity": 732648000
    },
-   "worst": 0.0824152210587758,
-   "status": "close"
+   "worst": 0.10587259618406752,
+   "status": "diverge"
   },
   {
    "ticker": "NEM",
