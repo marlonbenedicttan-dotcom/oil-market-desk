@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-09T06:07:39.865Z",
+ "checked": "2026-12-09T07:12:24.447Z",
  "markets": {
   "us": {
    "name": "US",
@@ -184,13 +184,19 @@
     {
      "check": "market cap vs Naver",
      "severity": "warn",
-     "count": 347,
+     "count": 1,
+     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
+    },
+    {
+     "check": "market cap vs Naver",
+     "severity": "warn",
+     "count": 0,
      "detail": "A split or a stale print since the cap was read"
     },
     {
      "check": "market cap vs Naver",
      "severity": "fail",
-     "count": 16,
+     "count": 0,
      "detail": "More than a rounding difference"
     },
     {
@@ -230,18 +236,11 @@
      "detail": "A split or consolidation since the last annual report"
     }
    ],
-   "fail": 16,
-   "warn": 585,
+   "fail": 0,
+   "warn": 239,
    "examples": {
     "market cap vs Naver": [
-     "267250 (-18.2%)",
-     "004020 (-16.5%)",
-     "002380 (-16.2%)",
-     "004990 (-18.5%)",
-     "005440 (-16.1%)",
-     "001800 (-15.4%)",
-     "003240 (-15.2%)",
-     "000210 (-20.9%)"
+     "—"
     ],
     "share count differs from the filing": [
      "207940 (filing 46,239,518 → listed 48,560,916)",
@@ -262,10 +261,10 @@
     "peFY": 92,
     "pb": 725,
     "roe": 723,
-    "naverMatched": 729
+    "naverMatched": 0
    }
   }
  },
- "failures": 16,
- "warnings": 639
+ "failures": 0,
+ "warnings": 293
 }
