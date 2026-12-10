@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T23:15:59.486Z",
+ "updated": "2026-12-10T00:35:53.762Z",
  "events": [
   {
    "date": "2026-11-15",
@@ -20,72 +20,6 @@
    "basis": "confirmed",
    "weight": 0,
    "days": -24
-  },
-  {
-   "date": "2026-12-10",
-   "kind": "earnings",
-   "ticker": "AVGO",
-   "name": "Broadcom Inc.",
-   "label": "AVGO · quarterly report expected",
-   "detail": "period ends 2026-11-01 · filed 39 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 2.016421,
-   "days": 0
-  },
-  {
-   "date": "2026-12-10",
-   "kind": "earnings",
-   "ticker": "RH",
-   "name": "RH",
-   "label": "RH · quarterly report expected",
-   "detail": "period ends 2026-10-31 · filed 40 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.003231,
-   "days": 0
-  },
-  {
-   "date": "2026-12-10",
-   "kind": "earnings",
-   "ticker": "AVAV",
-   "name": "AeroVironment Inc",
-   "label": "AVAV · quarterly report expected",
-   "detail": "period ends 2026-10-31 · filed 40 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.004815,
-   "days": 0
-  },
-  {
-   "date": "2026-12-10",
-   "kind": "earnings",
-   "ticker": "BKE",
-   "name": "BUCKLE INC",
-   "label": "BKE · quarterly report expected",
-   "detail": "period ends 2026-10-31 · filed 40 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.001964,
-   "days": 0
-  },
-  {
-   "date": "2026-12-10",
-   "kind": "earnings",
-   "ticker": "FIZZ",
-   "name": "NATIONAL BEVERAGE CORP",
-   "label": "FIZZ · quarterly report expected",
-   "detail": "period ends 2026-10-31 · filed 40 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.001583,
-   "days": 0
-  },
-  {
-   "date": "2026-12-10",
-   "kind": "earnings",
-   "ticker": "PLAB",
-   "name": "PHOTRONICS INC",
-   "label": "PLAB · quarterly report expected",
-   "detail": "period ends 2026-11-01 · filed 39 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.002487,
-   "days": 0
   },
   {
    "date": "2026-12-11",
@@ -15666,17 +15600,6 @@
   {
    "date": "2027-02-24",
    "kind": "earnings",
-   "ticker": "NVDA",
-   "name": "NVIDIA CORP",
-   "label": "NVDA · quarterly report expected",
-   "detail": "period ends 2027-01-24 · filed 31 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 6.398118,
-   "days": 76
-  },
-  {
-   "date": "2027-02-24",
-   "kind": "earnings",
    "ticker": "ADSK",
    "name": "Autodesk, Inc.",
    "label": "ADSK · quarterly report expected",
@@ -16458,6 +16381,17 @@
   {
    "date": "2027-03-10",
    "kind": "earnings",
+   "ticker": "NVDA",
+   "name": "NVIDIA CORP",
+   "label": "NVDA · quarterly report expected",
+   "detail": "period ends 2027-01-24 · filed 45 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 6.398118,
+   "days": 90
+  },
+  {
+   "date": "2027-03-10",
+   "kind": "earnings",
    "ticker": "CHWY",
    "name": "Chewy, Inc.",
    "label": "CHWY · quarterly report expected",
@@ -16498,6 +16432,72 @@
    "basis": "expected",
    "weight": 0.006215,
    "days": 90
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
+   "ticker": "AVGO",
+   "name": "Broadcom Inc.",
+   "label": "AVGO · quarterly report expected",
+   "detail": "period ends 2027-01-31 · filed 39 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 2.016421,
+   "days": 91
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
+   "ticker": "RH",
+   "name": "RH",
+   "label": "RH · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 40 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.003231,
+   "days": 91
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
+   "ticker": "AVAV",
+   "name": "AeroVironment Inc",
+   "label": "AVAV · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 40 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.004815,
+   "days": 91
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
+   "ticker": "BKE",
+   "name": "BUCKLE INC",
+   "label": "BKE · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 40 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.001964,
+   "days": 91
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
+   "ticker": "FIZZ",
+   "name": "NATIONAL BEVERAGE CORP",
+   "label": "FIZZ · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 40 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.001583,
+   "days": 91
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
+   "ticker": "PLAB",
+   "name": "PHOTRONICS INC",
+   "label": "PLAB · quarterly report expected",
+   "detail": "period ends 2027-01-31 · filed 39 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.002487,
+   "days": 91
   }
  ]
 }
