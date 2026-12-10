@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-11T00:59:40.221Z",
+ "updated": "2026-12-10T19:47:11.228Z",
  "source": "USDA PSD (FAS) — US balance",
  "metric": "stocks-to-use = ending stocks / (domestic consumption + exports), by market year",
  "commodities": {
@@ -8,7 +8,7 @@
    "label": "Corn",
    "marketYear": 2026,
    "yearLabel": "2026/27",
-   "stocksToUse": 0.1082,
+   "stocksToUse": 0.115,
    "history": [
     {
      "year": 1997,
@@ -128,7 +128,7 @@
     },
     {
      "year": 2026,
-     "stocksToUse": 0.1082
+     "stocksToUse": 0.115
     }
    ]
   },
@@ -137,7 +137,7 @@
    "label": "Wheat",
    "marketYear": 2026,
    "yearLabel": "2026/27",
-   "stocksToUse": 0.4002,
+   "stocksToUse": 0.4029,
    "history": [
     {
      "year": 1997,
@@ -257,7 +257,7 @@
     },
     {
      "year": 2026,
-     "stocksToUse": 0.4002
+     "stocksToUse": 0.4029
     }
    ]
   },
@@ -511,7 +511,7 @@
     },
     {
      "year": 2025,
-     "stocksToUse": 0.0052
+     "stocksToUse": 0.0054
     },
     {
      "year": 2026,
@@ -524,7 +524,7 @@
    "label": "Soybean oil",
    "marketYear": 2026,
    "yearLabel": "2026/27",
-   "stocksToUse": 0.0508,
+   "stocksToUse": 0.0506,
    "history": [
     {
      "year": 1997,
@@ -644,7 +644,7 @@
     },
     {
      "year": 2026,
-     "stocksToUse": 0.0508
+     "stocksToUse": 0.0506
     }
    ]
   },
