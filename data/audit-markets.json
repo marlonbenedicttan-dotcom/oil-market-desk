@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-10T10:53:39.661Z",
+ "checked": "2026-12-11T11:15:21.899Z",
  "markets": {
   "us": {
    "name": "US",
@@ -84,14 +84,14 @@
     "companies": 1506,
     "marketCap": 1506,
     "pe": 1326,
-    "pb": 1430,
+    "pb": 1429,
     "ttm": 1483,
     "quarters8": 1491
    }
   },
   "japan": {
    "name": "Japan",
-   "rows": 1544,
+   "rows": 1543,
    "checks": [
     {
      "check": "JPX PER × EPS = price",
@@ -108,7 +108,7 @@
     {
      "check": "P/B vs the filing’s equity",
      "severity": "warn",
-     "count": 1,
+     "count": 3,
      "detail": "JPX values equity at a later filing date"
     },
     {
@@ -149,10 +149,12 @@
     }
    ],
    "fail": 0,
-   "warn": 30,
+   "warn": 32,
    "examples": {
     "P/B vs the filing’s equity": [
-     "50320 (9.5%)"
+     "34910 (7.8%)",
+     "29290 (-21.7%)",
+     "66190 (-13.2%)"
     ],
     "ROE sign disagrees with the fiscal-year profit": [
      "45020 (ROE 0.6% vs NP $-152.39B)",
@@ -166,12 +168,12 @@
     ]
    },
    "coverage": {
-    "companies": 1544,
-    "marketCap": 1544,
-    "pe": 1486,
-    "pb": 1540,
-    "roe": 1534,
-    "jpxRatio": 1457
+    "companies": 1543,
+    "marketCap": 1543,
+    "pe": 1485,
+    "pb": 1539,
+    "roe": 1533,
+    "jpxRatio": 1456
    }
   },
   "korea": {
@@ -187,19 +189,13 @@
     {
      "check": "market cap vs Naver",
      "severity": "warn",
-     "count": 1,
-     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
-    },
-    {
-     "check": "market cap vs Naver",
-     "severity": "warn",
-     "count": 0,
+     "count": 267,
      "detail": "A split or a stale print since the cap was read"
     },
     {
      "check": "market cap vs Naver",
      "severity": "fail",
-     "count": 0,
+     "count": 74,
      "detail": "More than a rounding difference"
     },
     {
@@ -239,11 +235,18 @@
      "detail": "A split or consolidation since the last annual report"
     }
    ],
-   "fail": 0,
-   "warn": 135,
+   "fail": 74,
+   "warn": 401,
    "examples": {
     "market cap vs Naver": [
-     "—"
+     "214330 (1726.6%)",
+     "031820 (854.6%)",
+     "085310 (843.0%)",
+     "011330 (798.3%)",
+     "092220 (412.4%)",
+     "015590 (352.7%)",
+     "000180 (434.7%)",
+     "001290 (394.4%)"
     ],
     "share count differs from the filing": [
      "207940 (filing 46,239,518 → listed 48,731,368)",
@@ -264,10 +267,10 @@
     "peFY": 92,
     "pb": 725,
     "roe": 723,
-    "naverMatched": 0
+    "naverMatched": 729
    }
   }
  },
- "failures": 0,
- "warnings": 208
+ "failures": 74,
+ "warnings": 476
 }
