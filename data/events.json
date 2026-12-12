@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T00:38:25.322Z",
+ "updated": "2026-12-12T03:09:51.884Z",
  "events": [
   {
    "date": "2026-11-15",
@@ -20,17 +20,6 @@
    "basis": "confirmed",
    "weight": 0,
    "days": -26
-  },
-  {
-   "date": "2026-12-18",
-   "kind": "earnings",
-   "ticker": "KR",
-   "name": "KROGER CO",
-   "label": "KR · quarterly report expected",
-   "detail": "period ends 2026-11-14 · filed 34 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.054799,
-   "days": 6
   },
   {
    "date": "2026-12-18",
@@ -64,17 +53,6 @@
    "basis": "expected",
    "weight": 0.028772,
    "days": 11
-  },
-  {
-   "date": "2026-12-24",
-   "kind": "earnings",
-   "ticker": "CPB",
-   "name": "CAMPBELL'S Co",
-   "label": "CPB · Q1 report expected",
-   "detail": "period ends 2026-11-01 · filed 53 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.007437,
-   "days": 12
   },
   {
    "date": "2026-12-24",
@@ -121,17 +99,6 @@
    "days": 16
   },
   {
-   "date": "2026-12-28",
-   "kind": "earnings",
-   "ticker": "MTN",
-   "name": "VAIL RESORTS INC",
-   "label": "MTN · Q1 report expected",
-   "detail": "period ends 2026-10-30 · filed 59 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.009006,
-   "days": 16
-  },
-  {
    "date": "2026-12-29",
    "kind": "earnings",
    "ticker": "CCL",
@@ -140,17 +107,6 @@
    "detail": "period ends 2026-11-30 · filed 29 days after quarter end, historically",
    "basis": "expected",
    "weight": 0.055318,
-   "days": 17
-  },
-  {
-   "date": "2026-12-29",
-   "kind": "earnings",
-   "ticker": "CPRT",
-   "name": "COPART INC",
-   "label": "CPRT · Q1 report expected",
-   "detail": "period ends 2026-10-30 · filed 60 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.042631,
    "days": 17
   },
   {
@@ -15094,17 +15050,6 @@
   {
    "date": "2027-02-18",
    "kind": "earnings",
-   "ticker": "AMAT",
-   "name": "APPLIED MATERIALS INC /DE",
-   "label": "AMAT · quarterly report expected",
-   "detail": "period ends 2027-01-24 · filed 25 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.36886,
-   "days": 68
-  },
-  {
-   "date": "2027-02-18",
-   "kind": "earnings",
    "ticker": "INTU",
    "name": "INTUIT INC.",
    "label": "INTU · quarterly report expected",
@@ -16062,17 +16007,6 @@
   {
    "date": "2027-03-04",
    "kind": "earnings",
-   "ticker": "CIEN",
-   "name": "CIENA CORP",
-   "label": "CIEN · quarterly report expected",
-   "detail": "period ends 2027-01-30 · filed 33 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.04568,
-   "days": 82
-  },
-  {
-   "date": "2027-03-04",
-   "kind": "earnings",
    "ticker": "FIVE",
    "name": "FIVE BELOW, INC",
    "label": "FIVE · quarterly report expected",
@@ -16161,17 +16095,6 @@
   {
    "date": "2027-03-05",
    "kind": "earnings",
-   "ticker": "P",
-   "name": "Everpure, Inc.",
-   "label": "P · quarterly report expected",
-   "detail": "period ends 2027-01-31 · filed 33 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.041645,
-   "days": 83
-  },
-  {
-   "date": "2027-03-05",
-   "kind": "earnings",
    "ticker": "DOCU",
    "name": "DOCUSIGN, INC.",
    "label": "DOCU · quarterly report expected",
@@ -16189,28 +16112,6 @@
    "detail": "period ends 2027-01-30 · filed 34 days after quarter end, historically",
    "basis": "expected",
    "weight": 0.069091,
-   "days": 83
-  },
-  {
-   "date": "2027-03-05",
-   "kind": "earnings",
-   "ticker": "NX",
-   "name": "Quanex Building Products CORP",
-   "label": "NX · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 35 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.001104,
-   "days": 83
-  },
-  {
-   "date": "2027-03-05",
-   "kind": "earnings",
-   "ticker": "WLY",
-   "name": "JOHN WILEY & SONS, INC.",
-   "label": "WLY · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 35 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.003389,
    "days": 83
   },
   {
@@ -16326,17 +16227,6 @@
   {
    "date": "2027-03-09",
    "kind": "earnings",
-   "ticker": "GIII",
-   "name": "G III APPAREL GROUP LTD /DE/",
-   "label": "GIII · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 39 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.002317,
-   "days": 87
-  },
-  {
-   "date": "2027-03-09",
-   "kind": "earnings",
    "ticker": "OLLI",
    "name": "Ollie's Bargain Outlet Holdings, Inc.",
    "label": "OLLI · quarterly report expected",
@@ -16392,23 +16282,34 @@
   {
    "date": "2027-03-10",
    "kind": "earnings",
-   "ticker": "URBN",
-   "name": "URBAN OUTFITTERS INC",
-   "label": "URBN · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 40 days after quarter end, historically",
+   "ticker": "CPB",
+   "name": "CAMPBELL'S Co",
+   "label": "CPB · quarterly report expected",
+   "detail": "period ends 2027-01-31 · filed 38 days after quarter end, historically",
    "basis": "expected",
-   "weight": 0.008601,
+   "weight": 0.007437,
    "days": 88
   },
   {
    "date": "2027-03-10",
    "kind": "earnings",
-   "ticker": "COO",
-   "name": "COOPER COMPANIES, INC.",
-   "label": "COO · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 40 days after quarter end, historically",
+   "ticker": "CPRT",
+   "name": "COPART INC",
+   "label": "CPRT · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 39 days after quarter end, historically",
    "basis": "expected",
-   "weight": 0.018451,
+   "weight": 0.042631,
+   "days": 88
+  },
+  {
+   "date": "2027-03-10",
+   "kind": "earnings",
+   "ticker": "P",
+   "name": "Everpure, Inc.",
+   "label": "P · quarterly report expected",
+   "detail": "period ends 2027-01-31 · filed 38 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.041645,
    "days": 88
   },
   {
@@ -16417,9 +16318,42 @@
    "ticker": "KFY",
    "name": "KORN FERRY",
    "label": "KFY · quarterly report expected",
-   "detail": "period ends 2027-01-29 · filed 40 days after quarter end, historically",
+   "detail": "period ends 2027-01-30 · filed 39 days after quarter end, historically",
    "basis": "expected",
    "weight": 0.006215,
+   "days": 88
+  },
+  {
+   "date": "2027-03-10",
+   "kind": "earnings",
+   "ticker": "MTN",
+   "name": "VAIL RESORTS INC",
+   "label": "MTN · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 39 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.009006,
+   "days": 88
+  },
+  {
+   "date": "2027-03-10",
+   "kind": "earnings",
+   "ticker": "AVAV",
+   "name": "AeroVironment Inc",
+   "label": "AVAV · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 39 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.004815,
+   "days": 88
+  },
+  {
+   "date": "2027-03-10",
+   "kind": "earnings",
+   "ticker": "WLY",
+   "name": "JOHN WILEY & SONS, INC.",
+   "label": "WLY · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 39 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.003389,
    "days": 88
   },
   {
@@ -16436,6 +16370,28 @@
   {
    "date": "2027-03-11",
    "kind": "earnings",
+   "ticker": "URBN",
+   "name": "URBAN OUTFITTERS INC",
+   "label": "URBN · quarterly report expected",
+   "detail": "period ends 2027-01-30 · filed 40 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.008601,
+   "days": 89
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
+   "ticker": "COO",
+   "name": "COOPER COMPANIES, INC.",
+   "label": "COO · Q1 report expected",
+   "detail": "period ends 2027-01-30 · filed 40 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.018451,
+   "days": 89
+  },
+  {
+   "date": "2027-03-11",
+   "kind": "earnings",
    "ticker": "RH",
    "name": "RH",
    "label": "RH · quarterly report expected",
@@ -16447,12 +16403,12 @@
   {
    "date": "2027-03-11",
    "kind": "earnings",
-   "ticker": "AVAV",
-   "name": "AeroVironment Inc",
-   "label": "AVAV · quarterly report expected",
+   "ticker": "GIII",
+   "name": "G III APPAREL GROUP LTD /DE/",
+   "label": "GIII · quarterly report expected",
    "detail": "period ends 2027-01-30 · filed 40 days after quarter end, historically",
    "basis": "expected",
-   "weight": 0.004815,
+   "weight": 0.002317,
    "days": 89
   },
   {
@@ -16487,6 +16443,50 @@
    "basis": "expected",
    "weight": 0.002487,
    "days": 89
+  },
+  {
+   "date": "2027-03-12",
+   "kind": "earnings",
+   "ticker": "KR",
+   "name": "KROGER CO",
+   "label": "KR · quarterly report expected",
+   "detail": "period ends 2027-02-06 · filed 34 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.054799,
+   "days": 90
+  },
+  {
+   "date": "2027-03-12",
+   "kind": "earnings",
+   "ticker": "AMAT",
+   "name": "APPLIED MATERIALS INC /DE",
+   "label": "AMAT · Q1 report expected",
+   "detail": "period ends 2027-01-24 · filed 47 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.36886,
+   "days": 90
+  },
+  {
+   "date": "2027-03-12",
+   "kind": "earnings",
+   "ticker": "CIEN",
+   "name": "CIENA CORP",
+   "label": "CIEN · Q1 report expected",
+   "detail": "period ends 2027-01-30 · filed 41 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.04568,
+   "days": 90
+  },
+  {
+   "date": "2027-03-12",
+   "kind": "earnings",
+   "ticker": "NX",
+   "name": "Quanex Building Products CORP",
+   "label": "NX · Q1 report expected",
+   "detail": "period ends 2027-01-30 · filed 41 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.001104,
+   "days": 90
   },
   {
    "date": "2027-03-12",

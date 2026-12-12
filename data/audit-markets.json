@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-11T11:52:32.611Z",
+ "checked": "2026-12-12T03:09:54.505Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 43,
+     "count": 26,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 43,
+   "warn": 26,
    "examples": {
     "market cap vs price × shares": [
-     "GM (-8.1%)",
-     "C (-8.7%)",
-     "CSCO (10.0%)",
-     "ROST (-8.3%)",
-     "SNDK (-8.7%)",
-     "OTIS (-8.8%)",
-     "RS (-8.4%)",
-     "FIS (-9.0%)"
+     "NVDA (8.0%)",
+     "CRM (8.4%)",
+     "LUV (10.2%)",
+     "ABG (-8.4%)",
+     "KSS (10.7%)",
+     "OVV (8.1%)",
+     "PARR (8.5%)",
+     "CVI (9.3%)"
     ]
    },
    "coverage": {
@@ -114,7 +114,7 @@
     {
      "check": "P/B vs the filing’s equity",
      "severity": "fail",
-     "count": 0,
+     "count": 1,
      "detail": "More than a filing-date difference"
     },
     {
@@ -144,17 +144,15 @@
     {
      "check": "ROE sign disagrees with the fiscal-year profit",
      "severity": "warn",
-     "count": 29,
+     "count": 28,
      "detail": "JPX ROE is trailing; NP is the fiscal year"
     }
    ],
-   "fail": 0,
-   "warn": 32,
+   "fail": 1,
+   "warn": 31,
    "examples": {
     "P/B vs the filing’s equity": [
-     "34910 (7.8%)",
-     "29290 (-21.7%)",
-     "66190 (-13.2%)"
+     "39030 (-63.8%)"
     ],
     "ROE sign disagrees with the fiscal-year profit": [
      "45020 (ROE 0.6% vs NP $-152.39B)",
@@ -170,7 +168,7 @@
    "coverage": {
     "companies": 1543,
     "marketCap": 1543,
-    "pe": 1485,
+    "pe": 1484,
     "pb": 1539,
     "roe": 1533,
     "jpxRatio": 1456
@@ -185,12 +183,6 @@
      "severity": "fail",
      "count": 0,
      "detail": "The cap must reproduce from the published count"
-    },
-    {
-     "check": "market cap vs Naver",
-     "severity": "warn",
-     "count": 1,
-     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
     },
     {
      "check": "market cap vs Naver",
@@ -237,39 +229,36 @@
     {
      "check": "share count differs from the filing",
      "severity": "info",
-     "count": 134,
+     "count": 237,
      "detail": "A split or consolidation since the last annual report"
     }
    ],
    "fail": 0,
-   "warn": 135,
+   "warn": 237,
    "examples": {
-    "market cap vs Naver": [
-     "—"
-    ],
     "share count differs from the filing": [
-     "207940 (filing 46,239,518 → listed 48,731,368)",
-     "032830 (filing 179,574,779 → listed 199,640,934)",
-     "068270 (filing 218,613,124 → listed 232,129,279)",
-     "034730 (filing 55,086,352 → listed 72,995,918)",
-     "035420 (filing 149,579,777 → listed 158,881,957)",
-     "000810 (filing 39,828,296 → listed 44,491,068)",
-     "010120 (filing 29,738,491 → listed 150,294,695)",
-     "005490 (filing 75,620,779 → listed 79,657,793)"
+     "207940 (filing 46,239,518 → listed 48,560,939)",
+     "032830 (filing 179,574,779 → listed 200,000,000)",
+     "068270 (filing 218,613,124 → listed 232,129,062)",
+     "034730 (filing 55,086,352 → listed 72,502,744)",
+     "035420 (filing 149,579,777 → listed 158,687,461)",
+     "000810 (filing 39,828,296 → listed 44,647,455)",
+     "010120 (filing 29,738,491 → listed 150,000,000)",
+     "006800 (filing 436,049,860 → listed 543,022,133)"
     ]
    },
    "coverage": {
     "companies": 729,
     "marketCap": 729,
-    "pe": 520,
-    "peTTM": 428,
+    "pe": 521,
+    "peTTM": 429,
     "peFY": 92,
     "pb": 725,
     "roe": 723,
-    "naverMatched": 0
+    "naverMatched": 729
    }
   }
  },
- "failures": 0,
- "warnings": 210
+ "failures": 1,
+ "warnings": 294
 }
