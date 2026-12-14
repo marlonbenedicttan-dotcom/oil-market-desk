@@ -1,8 +1,8 @@
 // Service worker — the versioned assets (app.js?v=…, style.css?v=…) are immutable, so they are served
 // from cache and never revalidated; the shell itself stays network-first so a new deploy always shows.
-// A few read-only API snapshots are cached stale-while-revalidate: repeat visits paint the market
-// board and home summary immediately, then refresh in the background. Everything else stays live.
-const CACHE = 'oil-desk-v16';
+// A few read-only, slow-moving API snapshots are cached stale-while-revalidate so a repeat visit paints
+// immediately. The live price board is NOT among them: freshness beats the few milliseconds it saves.
+const CACHE = 'oil-desk-v17';
 // Only the document shell is precached. app.js and style.css used to sit here at their UNVERSIONED
 // URLs, so install downloaded a second copy of both (~240 KB brotli) that the page never asked for —
 // it loads app.js?v=<hash> and style.css?v=<hash>, which are immutable and cached on first use below.
@@ -10,7 +10,13 @@ const CACHE = 'oil-desk-v16';
 const SHELL = ['/'];
 
 const isVersioned = (url) => ['v', 'ver', 'version'].some((k) => url.searchParams.has(k));
-const API_SWR = new Set(['/api/market', '/api/home', '/api/markets', '/api/regime', '/api/market-index',
+// `/api/market` used to sit here and was the bug: the board showed the copy cached on the FIRST page
+// load, for as long as the worker lived (days). A stale-while-revalidate response settles as soon as
+// the cached copy is returned, and this worker wrote the refreshed copy in a promise nobody kept alive
+// (`waitUntil`), so the browser could stop the worker before the write — the cache never advanced and
+// the page repainted the same prices. The board is now network-first; the panels below are the ones
+// where a one-visit-old copy is invisible.
+const API_SWR = new Set(['/api/home', '/api/markets', '/api/regime', '/api/market-index',
   // First-screen panels a returning reader sees immediately: the calendar, the day's brief and the
   // daily history (deltas + sparklines). Each revalidates in the background, so the copy is never
   // the one they are left with.
@@ -30,15 +36,16 @@ self.addEventListener('fetch', (e) => {
   // The home board and market summary are large and slow on a cold server. Serve the last copy
   // immediately and refresh it in the background; a first visit still waits for the network.
   if (url.pathname.startsWith('/api/')) {
-    if (!API_SWR.has(url.pathname)) return;
-    e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(e.request);
-      const net = fetch(e.request).then((res) => {
-        if (res && res.ok) c.put(e.request, res.clone()).catch(() => {});
-        return res;
-      }).catch(() => hit);
-      return hit || net;
-    }));
+    if (!API_SWR.has(url.pathname)) return;          // network-first: live data must be live
+    const network = fetch(e.request).catch(() => null);
+    // Keep the worker alive until the refreshed copy is WRITTEN. Without this the event ends as soon as
+    // the cached response is returned and the write can be dropped — the cache then never advances.
+    e.waitUntil(network.then((res) => {
+      if (!res || !res.ok) return;
+      return caches.open(CACHE).then((c) => c.put(e.request, res.clone())).catch(() => {});
+    }).catch(() => {}));
+    e.respondWith(caches.match(e.request).then((hit) => hit
+      || network.then((res) => res || new Response('{}', { status: 503, headers: { 'content-type': 'application/json' } }))));
     return;
   }
   // ?v= promises the bytes never change, so a repeat visit can skip the network entirely.

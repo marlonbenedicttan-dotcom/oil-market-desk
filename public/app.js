@@ -57,7 +57,7 @@ function headSource(b) {
 }
 
 let data, history, analytics;
-let nextRefresh = 180;
+let nextRefresh = 60;
 let fxList = [];        // chartable currencies (from /api/fx)
 let rateList = [];      // chartable rates (from /api/rates)
 let markets = [];       // commodity markets (from /api/markets) — Big Picture groups
@@ -4681,7 +4681,7 @@ async function refreshLive() {
   // Transient upstream hiccups must never pop the error banner (the loaders keep last-good state).
   try { await loadMarket(); } catch (e) { console.error('[market]', e.message); }
 }
-$('refresh').addEventListener('click', () => { nextRefresh = 180; refreshLive(); loadExtra(); });
+$('refresh').addEventListener('click', () => { nextRefresh = 60; refreshLive(); loadExtra(); });
 $('metric').addEventListener('change', () => {
   const v = $('metric').value;
   localStorage.setItem('oilbasis.metric', v); chartAnchor = null; renderChart(); syncRoute(false);
@@ -4996,13 +4996,13 @@ $('macro-links')?.addEventListener('click', (e) => { const el = e.target.closest
   setInterval(() => {
     if (!visible()) return;
     nextRefresh -= 5;
-    if (nextRefresh <= 0) { nextRefresh = 180; refreshLive(); }
+    if (nextRefresh <= 0) { nextRefresh = 60; refreshLive(); }
     const cd = $('countdown'); if (cd) cd.textContent = `auto ${nextRefresh}s`;
   }, 5000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') nextRefresh = Math.min(nextRefresh, 5);
   });
-  // Live equity quotes: only the refs currently in the DOM, every 30s while the tab is visible.
+  // Live equity quotes: only the refs currently in the DOM, while the tab is visible.
   startQuotePolling();
 })();
 

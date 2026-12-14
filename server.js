@@ -425,7 +425,9 @@ const within = (p, ms) => Promise.race([
   new Promise((r) => setTimeout(() => r(null), ms)),
 ]);
 
-const paperFor = (b) => (b.paper ? cached('p:' + b.paper, 180_000, () => yahooSeries(b.paper, '5d', '1d')) : Promise.resolve({ price: null }));
+// One minute, not three: this is the number on the board. Twelve futures symbols a minute is a light
+// Yahoo load, and the two-minute warm loop keeps every one of them hot.
+const paperFor = (b) => (b.paper ? cached('p:' + b.paper, 60_000, () => yahooSeries(b.paper, '5d', '1d')) : Promise.resolve({ price: null }));
 const physFor = (b) => (b.physical ? cached('f:' + b.physical, 3_600_000, () => spotSeries(b, 14)) : Promise.resolve({}));
 const hPaperFor = (b) => (b.paper ? cached('hp:' + b.paper, 3_600_000, () => yahooSeries(b.paper, '2y', '1d')) : Promise.resolve({ series: {} }));
 const hPhysFor = (b) => (b.physical ? cached('hf:' + b.physical, 3_600_000, () => spotSeries(b, 380)) : Promise.resolve({}));
@@ -466,7 +468,9 @@ async function contractSeries(symbol) {
   try { return await p; } finally { inflight.delete(key); }
 }
 
-const getMarket = () => cachedSWR('market', 60_000, buildMarket, 10 * 60_000);
+// The board is the one snapshot a reader watches tick. A 60s TTL with a two-minute stale window means
+// a slow upstream shows a minute-old price, never a ten-minute-old one (the warm loop keeps it fed).
+const getMarket = () => cachedSWR('market', 60_000, buildMarket, 2 * 60_000);
 async function buildMarket() {
   const rows = await Promise.all(BENCHMARKS.map(async (b) => {
     const [p, f] = await Promise.all([paperFor(b), physFor(b)]);
