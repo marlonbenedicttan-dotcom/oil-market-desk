@@ -217,7 +217,10 @@ for (const c of d.companies) {
     if (c.chg1d != null || c.chg6m != null || c.chgYtd != null) fail(`${c.code}.noTrade`, 'a return is still published');
   } else if (flat != null && flat >= 90) fail(`${c.code}.noTrade`, `flat ${flat}% but not flagged`);
   if (!!c.shortHistory !== (s.length > 0 && s.length < 100)) fail(`${c.code}.shortHistory`, `${s.length} sessions`);
-  const end = c.reports && (c.reports.ttmEnd || c.reports.latestEnd);
+  // Mirror `lastEndOf` in build-indonesia.mjs: a company with only annual statements dates its newest
+  // report from the last fiscal year, not from a TTM/latest column it never had (BUAT, 2025-12-31).
+  const end = c.reports && (c.reports.ttmEnd || c.reports.latestEnd
+    || (c.reports.annual && c.reports.annual.length ? c.reports.annual[c.reports.annual.length - 1].end : null));
   const age = end ? Math.round((Date.parse(d.session) - Date.parse(end)) / DAY) : null;
   if (c.ttmAgeDays !== age) fail(`${c.code}.ttmAgeDays`, `${c.ttmAgeDays} vs ${age}`);
   if (!!c.ttmStale !== (age != null && age > 365)) fail(`${c.code}.ttmStale`, `age ${age}`);
