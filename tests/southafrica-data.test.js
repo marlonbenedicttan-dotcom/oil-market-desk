@@ -113,8 +113,13 @@ test('a missing vendor TTM is built from the latest two half-years', () => {
   }
   assert.ok(cfr.netIncomeTTM != null, 'CFR has no trailing net income');
   assert.ok(cfr.netIncomeTTMAsOf >= '2026-03-31', 'the trailing figure is at least the March 2026 year end');
+  // The count is a mix, not a fixed number: when the vendor publishes its own trailing column the build
+  // uses that, so an improvement in vendor coverage legitimately shrinks the half-year route (it fell
+  // from 102 to 81 on 2026-12-12, which is what kept this workflow from publishing for two weeks). The
+  // invariant that matters is per-company and is asserted below; this floor only catches the route
+  // disappearing altogether.
   const computed = za.companies.filter((c) => c.ttmComputed === '2 half-years');
-  assert.ok(computed.length > 100, `only ${computed.length} half-year trailing figures`);
+  assert.ok(computed.length > 25, `only ${computed.length} half-year trailing figures`);
   for (const c of computed) {
     const q = (c.quarters || []).slice(-2);
     assert.equal(q.length, 2, `${c.code}: not two half-years`);

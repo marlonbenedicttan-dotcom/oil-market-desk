@@ -776,7 +776,10 @@ const audit = {
   roe: cleaned.filter((c) => c.roe != null).length,
   dividendYield: cleaned.filter((c) => c.dividendYield != null).length,
   vendorYield: cleaned.filter((c) => c.dividendYieldBasis === 'vendor').length,
-  hsc: hscCount,
+  // Count the flag on the list that is actually written, not on the pre-clean array: a company the
+  // build drops (no price, duplicate, non-company) must not leave the audit block claiming one more
+  // HSC name than the file carries — that made the publish audit fail and the dataset freeze.
+  hsc: cleaned.filter((c) => c.hsc).length,
   hscTotal: Object.keys(hscEntries).length,
   hscPruned,
   hscAsOf: HSC.asOf || null,
