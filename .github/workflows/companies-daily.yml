@@ -19,6 +19,10 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # A deferral stays green while HEAD's dataset is inside this window, and fails once it is not.
+    # One missed session is a retry; the second is an outage (scripts/defer-guard.mjs).
+    env:
+      DEFER_GUARD: "data/companies.json:48 data/korea.json:48"
     timeout-minutes: 180
     env:
       # A stalled SEC/Nasdaq socket must fail a request, not hold the whole refresh open.
@@ -138,6 +142,8 @@ jobs:
           if ! npm run test:data; then
             echo "::warning::data tests failed — keeping the previous dataset; the next run retries"
             git checkout -- data/ || true
+            # Still green only while the published dataset is within its cadence.
+            node scripts/defer-guard.mjs $DEFER_GUARD
             exit 0
           fi
           # The API test rewrites the deals store; it is not part of the data commit.

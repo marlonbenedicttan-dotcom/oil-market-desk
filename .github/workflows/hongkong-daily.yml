@@ -27,6 +27,10 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # A deferral stays green while HEAD's dataset is inside this window, and fails once it is not.
+    # One missed session is a retry; the second is an outage (scripts/defer-guard.mjs).
+    env:
+      DEFER_GUARD: "data/hongkong.json:60"
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -89,6 +93,8 @@ jobs:
           done
           echo "::warning::Hong Kong refresh deferred — the report is still incomplete; keeping the previous dataset"
           git checkout -- data/ || true
+          # Still green only while the published dataset is within its cadence.
+          node scripts/defer-guard.mjs $DEFER_GUARD
           exit 0
       - name: Audit the dataset
         run: |
@@ -105,6 +111,8 @@ jobs:
           if npm run audit:hongkong; then exit 0; fi
           echo "::warning::Hong Kong audit still failed — keeping the previous dataset; the next run retries"
           git checkout -- data/ || true
+          # Still green only while the published dataset is within its cadence.
+          node scripts/defer-guard.mjs $DEFER_GUARD
           exit 0
       - name: Rebuild the chart store after the final merge
         run: node scripts/build-chart-store.mjs hk
@@ -119,6 +127,8 @@ jobs:
           if ! npm run test:data; then
             echo "::warning::data tests failed — keeping the previous dataset; the next run retries"
             git checkout -- data/ || true
+            # Still green only while the published dataset is within its cadence.
+            node scripts/defer-guard.mjs $DEFER_GUARD
             exit 0
           fi
           # The API test rewrites the deals store; it is not part of the data commit.
