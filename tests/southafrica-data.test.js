@@ -18,7 +18,11 @@ test('the JSE build has a real universe', () => {
   assert.equal(za.currency, 'ZAR');
   assert.ok(za.fx && za.fx.rate > 5 && za.fx.rate < 30, `USD/ZAR ${za.fx && za.fx.rate}`);
   assert.equal(za.indexName, 'JSE All Share');
-  assert.equal(snap.count, 244);
+  // The vendor's exchange file grows as listings come (the 14 Dec run carried 245 rows, up from 244),
+  // so an exact pin turns a new listing into a failed publish. The invariant is that the recorded count
+  // describes the rows the snapshot ships, inside a band that catches a collapsed fetch.
+  assert.equal(snap.count, (snap.rows || []).length, 'the snapshot count describes its rows');
+  assert.ok(snap.count >= 230 && snap.count <= 270, `universe snapshot ${snap.count} rows`);
 });
 
 test('foreign-secondary lines are flagged and sourced, the exclusions are out', () => {
