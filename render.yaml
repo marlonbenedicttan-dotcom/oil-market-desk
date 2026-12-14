@@ -31,11 +31,17 @@ services:
     # Workspace Settings → Overlapping Deploy Policy → Wait. It is a workspace setting, not a
     # blueprint field, so it cannot live here. Docs, tests and workflow files do not change the
     # running service, so they no longer trigger a build at all.
+    # A commit that only carries an audit report changes nothing the server reads, so it should not
+    # cost a build and a restart. The rest of data/ is served and still deploys.
     buildFilter:
       ignoredPaths:
         - "**/*.md"
         - "tests/**"
         - ".github/**"
+        - "data/audit-all-markets.json"
+        - "data/audit-markets.json"
+        - "data/audit-company-charts.json"
+        - "data/data-quality.json"
     # /health is deliberately public even with AUTH_USER/AUTH_PASS set: Render probes this path to
     # decide a deploy is live, and a 401 from a password-protected "/" would mark every deploy failed.
     healthCheckPath: /health

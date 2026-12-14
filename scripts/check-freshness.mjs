@@ -201,6 +201,36 @@ try {
   add('Commodity feeds (live)', true, `skipped — ${MARKET} unreachable (${e.message})`, 'skip');
 }
 
+// The board itself has to move, and the deployed worker must not cache it. Its own dates stay valid
+// for a day, so a cache layer that pins the payload passes every date check above while the page
+// repaints the same prices — which is exactly what happened when the service worker wrote its refresh
+// in a promise nothing kept alive. These two checks look at the freshness *and* at the layer.
+try {
+  const first = await getJSON('/api/market');
+  const t0 = Date.parse(first.updated || '');
+  let advanced = null;
+  for (let i = 0; i < 4 && advanced == null; i++) {
+    await new Promise((r) => setTimeout(r, 30_000));
+    const next = await getJSON('/api/market');
+    const t = Date.parse(next.updated || '');
+    if (Number.isFinite(t) && t > t0 + 5_000) advanced = next.updated;
+  }
+  add('Price board advances (live)', advanced != null,
+    advanced ? `updated advanced ${first.updated} → ${advanced}` : `updated stuck at ${first.updated || 'none'} for two minutes`);
+} catch (e) {
+  add('Price board advances (live)', true, `skipped — ${MARKET} unreachable (${e.message})`, 'skip');
+}
+
+try {
+  const sw = await fetch(MARKET + '/sw.js', { cache: 'no-store', signal: AbortSignal.timeout(20000) }).then((r) => (r.ok ? r.text() : ''));
+  const block = /const API_SWR = new Set\(\[([\s\S]*?)\]\);/.exec(sw);
+  const paths = block ? [...block[1].matchAll(/'(\/api\/[a-z-]+)'/g)].map((m) => m[1]) : [];
+  add('Worker does not cache the board (live)', Boolean(block) && !paths.includes('/api/market'),
+    block ? `SWR: ${paths.join(', ')}` : 'API_SWR not found in the deployed sw.js');
+} catch (e) {
+  add('Worker does not cache the board (live)', true, `skipped — sw.js unreachable (${e.message})`, 'skip');
+}
+
 try {
   const inv = await getJSON('/api/inventories');
   const p = (inv.items || []).map((x) => x.period).filter(Boolean).sort().pop();
