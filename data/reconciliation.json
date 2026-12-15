@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-14T09:40:08.051Z",
+ "generated": "2026-12-15T15:42:46.585Z",
  "summary": {
   "usable": 1427,
   "match": 101,
-  "close": 714,
-  "diverge": 561,
+  "close": 713,
+  "diverge": 562,
   "diverge-immaterial": 31,
   "definition": 20,
   "period-mismatch": 61,
@@ -4114,8 +4114,8 @@
    "our": {
     "revenue": 34296000000,
     "netIncome": -59000000,
-    "assets": 83596000000,
-    "equity": 26514000000,
+    "assets": 88472000000,
+    "equity": 27556000000,
     "marketCap": 55939365787,
     "price": 42.14,
     "shares": 1334533171
@@ -4129,17 +4129,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.0919900473706876,
-    "equity": 0.06886927660858415
+    "assets": 0.14203363776109956,
+    "equity": 0.10407896646828277
    },
    "abs": {
     "revenue": 34296000000,
     "netIncome": 59000000,
-    "assets": 7690000000,
-    "equity": 1826000000
+    "assets": 12566000000,
+    "equity": 2868000000
    },
-   "worst": 0.0919900473706876,
-   "status": "close"
+   "worst": 0.14203363776109956,
+   "status": "diverge"
   },
   {
    "ticker": "DHI",

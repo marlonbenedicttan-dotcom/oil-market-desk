@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-14T09:43:48.673Z",
+ "checked": "2026-12-15T15:57:56.763Z",
  "markets": {
   "us": {
    "name": "US",
@@ -108,13 +108,13 @@
     {
      "check": "P/B vs the filing’s equity",
      "severity": "warn",
-     "count": 3,
+     "count": 0,
      "detail": "JPX values equity at a later filing date"
     },
     {
      "check": "P/B vs the filing’s equity",
      "severity": "fail",
-     "count": 1,
+     "count": 0,
      "detail": "More than a filing-date difference"
     },
     {
@@ -148,19 +148,16 @@
      "detail": "JPX ROE is trailing; NP is the fiscal year"
     }
    ],
-   "fail": 1,
-   "warn": 31,
+   "fail": 0,
+   "warn": 28,
    "examples": {
-    "P/B vs the filing’s equity": [
-     "39030 (-63.8%)"
-    ],
     "ROE sign disagrees with the fiscal-year profit": [
      "45020 (ROE 0.6% vs NP $-152.39B)",
      "67230 (ROE 23.6% vs NP $-51.76B)",
      "95020 (ROE -7.6% vs NP $227.79B)",
      "49110 (ROE 8% vs NP $-40.68B)",
-     "25790 (ROE 4.7% vs NP $-50.76B)",
      "95010 (ROE 9.7% vs NP $-454.26B)",
+     "25790 (ROE 4.7% vs NP $-50.76B)",
      "41820 (ROE 3.5% vs NP $-40.32B)",
      "94680 (ROE -2% vs NP $1.28B)"
     ]
@@ -259,6 +256,6 @@
    }
   }
  },
- "failures": 1,
- "warnings": 294
+ "failures": 0,
+ "warnings": 291
 }
