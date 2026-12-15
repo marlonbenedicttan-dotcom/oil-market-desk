@@ -19,12 +19,11 @@ permissions:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    # A deferral stays green while HEAD's dataset is inside this window, and fails once it is not.
-    # One missed session is a retry; the second is an outage (scripts/defer-guard.mjs).
-    env:
-      DEFER_GUARD: "data/companies.json:48 data/korea.json:48"
     timeout-minutes: 180
     env:
+      # A deferral stays green while HEAD's dataset is inside this window and fails once it is
+      # not: one missed session is a retry, the second is an outage (scripts/defer-guard.mjs).
+      DEFER_GUARD: "data/companies.json:48 data/korea.json:48"
       # A stalled SEC/Nasdaq socket must fail a request, not hold the whole refresh open.
       NODE_OPTIONS: '--import=./scripts/fetch-timeout.mjs'
     steps:

@@ -71,3 +71,27 @@ test('every daily workflow that can defer carries a guard and a dataset spec', (
     assert.equal(guarded, reverts.length, `${name}: every revert branch must call defer-guard`);
   }
 });
+
+test('every workflow is a valid job mapping: no duplicate key at job level', () => {
+  // A job that already had an `env:` block and got a second one is invalid to GitHub, which rejects
+  // the whole file: the workflow is listed as a failure named after its path and never runs. That is
+  // how companies-daily, companies-weekly and japan-daily stopped on 15 Dec 2026. PyYAML silently
+  // keeps the last duplicate, so this walks the job keys itself.
+  const wf = path.join(here, '..', '.github', 'workflows');
+  for (const name of fs.readdirSync(wf).filter((f) => f.endsWith('.yml'))) {
+    const lines = fs.readFileSync(path.join(wf, name), 'utf8').split('\n');
+    let inJobs = false;
+    let seen = new Set();
+    for (const line of lines) {
+      if (/^jobs:\s*$/.test(line)) { inJobs = true; seen = new Set(); continue; }
+      if (!inJobs) continue;
+      if (/^\S/.test(line)) { inJobs = false; continue; }                     // left jobs:
+      if (/^  [A-Za-z0-9_-]+:\s*$/.test(line)) { seen = new Set(); continue; } // new job
+      const m = /^    ([A-Za-z0-9_-]+):/.exec(line);
+      if (m) {
+        assert.ok(!seen.has(m[1]), `${name}: duplicate job key "${m[1]}" — GitHub rejects the workflow file`);
+        seen.add(m[1]);
+      }
+    }
+  }
+});
