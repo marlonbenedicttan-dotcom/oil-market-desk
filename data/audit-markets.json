@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-16T13:33:50.157Z",
+ "checked": "2026-12-16T19:19:54.337Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 36,
+     "count": 55,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 36,
+   "warn": 55,
    "examples": {
     "market cap vs price × shares": [
-     "NVDA (9.9%)",
-     "INTC (10.5%)",
-     "CRM (8.4%)",
-     "LUV (10.2%)",
-     "ABG (-8.4%)",
-     "KSS (10.7%)",
-     "STX (11.0%)",
-     "OVV (8.1%)"
+     "NVDA (10.1%)",
+     "DELL (9.1%)",
+     "INTC (9.4%)",
+     "CBRE (10.7%)",
+     "AMD (9.1%)",
+     "SNDK (9.8%)",
+     "ABG (-8.1%)",
+     "WDC (8.1%)"
     ]
    },
    "coverage": {
@@ -165,10 +165,10 @@
    "coverage": {
     "companies": 1543,
     "marketCap": 1543,
-    "pe": 1484,
+    "pe": 1483,
     "pb": 1539,
     "roe": 1533,
-    "jpxRatio": 1456
+    "jpxRatio": 1455
    }
   },
   "korea": {
@@ -257,5 +257,5 @@
   }
  },
  "failures": 0,
- "warnings": 298
+ "warnings": 317
 }
