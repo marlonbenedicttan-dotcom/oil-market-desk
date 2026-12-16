@@ -137,7 +137,13 @@ t('the universe snapshot agrees with the publishable market', () => {
   const built = new Set(ind.companies.map((c) => c.code));
   const missing = expected.filter((r) => !built.has(r.code)).map((r) => r.code);
   assert.deepEqual(missing, [], `publishable snapshot names missing from the build: ${missing.join(', ')}`);
-  assert.equal(ind.companies.length, expected.length);
+  // A company carried forward from the last published file (BUAT, no price in this build) is restored
+  // by merge-market-refresh after the build, so it sits outside the snapshot's publishable set. It
+  // may be extra, but only when marked carried — anything else in the market must be in the snapshot.
+  const expectedSet = new Set(expected.map((r) => r.code));
+  const extra = ind.companies.filter((c) => !expectedSet.has(c.code));
+  assert.ok(extra.every((c) => c.carried), `companies outside the snapshot that are not carried: ${extra.filter((c) => !c.carried).map((c) => c.code).join(', ')}`);
+  assert.equal(ind.companies.length, expected.length + extra.length);
 });
 
 t('dividend yield uses the vendor statistics page where the filing has no DPS', () => {
