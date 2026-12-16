@@ -18,12 +18,17 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import * as PROJECT from '../src/project.js';
 import { barDateOf, companyKey, priceDateOf, sessionStats, sessionsBehind } from './price-freshness.mjs';
 
 const MARKETS = {
   au: {
     label: 'Australia',
     file: 'data/australia.json',
+    // The list projection carries a copy of `market`; a repair that rewrites the file has to
+    // rebuild the list too or audit-southafrica/india/... fails "list market differs".
+    list: 'data/australia-list.json',
+    project: 'australiaList',
     details: 'data/australia-companies',
     // The ASX universe moves by a handful of listings a week; 3% is already hundreds of names.
     minCompanies: 0.97,
@@ -35,6 +40,10 @@ const MARKETS = {
   hk: {
     label: 'Hong Kong',
     file: 'data/hongkong.json',
+    // The list projection carries a copy of `market`; a repair that rewrites the file has to
+    // rebuild the list too or audit-southafrica/india/... fails "list market differs".
+    list: 'data/hongkong-list.json',
+    project: 'hongkongList',
     details: 'data/hongkong-companies',
     // The HKEX report carries ~1,900 main-board companies and the incomplete 2026-11-03 page lost 7.7%.
     // A throttled statement pass rebuilds ~96% of the market; the build carries the rest from the
@@ -45,6 +54,10 @@ const MARKETS = {
   in: {
     label: 'India',
     file: 'data/india.json',
+    // The list projection carries a copy of `market`; a repair that rewrites the file has to
+    // rebuild the list too or audit-southafrica/india/... fails "list market differs".
+    list: 'data/india-list.json',
+    project: 'indiaList',
     details: 'data/india-companies',
     // The Total Market index is reconstituted twice a year; a handful of names change, not fifty.
     minCompanies: 0.95,
@@ -54,6 +67,10 @@ const MARKETS = {
   id: {
     label: 'Indonesia',
     file: 'data/indonesia.json',
+    // The list projection carries a copy of `market`; a repair that rewrites the file has to
+    // rebuild the list too or audit-southafrica/india/... fails "list market differs".
+    list: 'data/indonesia-list.json',
+    project: 'indonesiaList',
     details: 'data/indonesia-companies',
     // The IDX list moves by a handful of listings a month; a 3% drop means a throttled crawl, not delistings.
     minCompanies: 0.97,
@@ -63,6 +80,10 @@ const MARKETS = {
   br: {
     label: 'Brazil',
     file: 'data/brazil.json',
+    // The list projection carries a copy of `market`; a repair that rewrites the file has to
+    // rebuild the list too or audit-southafrica/india/... fails "list market differs".
+    list: 'data/brazil-list.json',
+    project: 'brazilList',
     details: 'data/brazil-companies',
     // B3 adds/delists a handful a quarter; a 3% drop is a throttled class-selection pass.
     minCompanies: 0.97,
@@ -71,6 +92,10 @@ const MARKETS = {
   za: {
     label: 'South Africa',
     file: 'data/southafrica.json',
+    // The list projection carries a copy of `market`; a repair that rewrites the file has to
+    // rebuild the list too or audit-southafrica/india/... fails "list market differs".
+    list: 'data/southafrica-list.json',
+    project: 'southafricaList',
     details: 'data/southafrica-companies',
     // The JSE list moves by a handful a quarter; a 3% drop is a throttled statement pass.
     minCompanies: 0.97,
@@ -116,6 +141,14 @@ function restoreNewerPrices(spec, now, rows, was) {
       now.market.totalCap = rows.reduce((sum, c) => sum + (c.marketCap || 0), 0);
     }
     writeFileSync(spec.file, JSON.stringify(now));
+    // The list projection embeds `market` as its own copy. Rewriting the full file without it left
+    // list.market on the pre-repair total, and audit:southafrica failed on 16 Dec 2026 ("list market
+    // differs from the full file") after three carried lines were restored.
+    try {
+      if (spec.list && spec.project && PROJECT[spec.project]) {
+        writeFileSync(spec.list, JSON.stringify(PROJECT[spec.project](now)));
+      }
+    } catch (e) { console.log(`  ${spec.label} list rebuild: ${e.message}`); }
   }
   return restored;
 }

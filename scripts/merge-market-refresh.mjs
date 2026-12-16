@@ -141,6 +141,80 @@ for (const id of ids) {
       }
     }
   }
+
+  // Recompute every aggregate the build derived from the pre-carry list. A carried row joins the
+  // market and the sector table after the build ran, so patching only the counts left the medians,
+  // the sector medians and the audit counters describing the smaller build: Indonesia's deep audit
+  // refused 15–16 Dec 2026 (medianRoe 5.9 vs 5.95, sector.Other.pe null vs 10.07, audit.pe 613 vs
+  // 614, BUAT.ttmAgeDays 348 vs 350) and the market stayed frozen. Same median and shape the builds
+  // use; only keys the file already has are touched, so markets without the field are unaffected.
+  const median = (xs) => {
+    const a = xs.filter((x) => x != null && Number.isFinite(x)).sort((x, y) => x - y);
+    if (!a.length) return null;
+    const m = Math.floor(a.length / 2);
+    return a.length % 2 ? a[m] : +((a[m - 1] + a[m]) / 2).toFixed(2);
+  };
+  const baseCcy = now.currency || 'USD';
+  const sessionEnd = now.session || nowRows.map((c) => c.priceDate).filter(Boolean).sort().pop() || null;
+  for (const c of nowRows) {
+    if (!c.carried) continue;
+    const r = c.reports || {};
+    const end = r.ttmEnd || r.latestEnd || (r.annual && r.annual.length ? r.annual[r.annual.length - 1].end : null);
+    if (end && sessionEnd) {
+      c.ttmAgeDays = Math.round((Date.parse(sessionEnd) - Date.parse(end)) / 864e5);
+      c.ttmStale = c.ttmAgeDays > 365;
+    }
+  }
+  if (now.market) {
+    const m = now.market;
+    const has = (k) => k in m;
+    if (has('totalCap')) m.totalCap = nowRows.reduce((a, c) => a + (c.marketCap || 0), 0);
+    if (has('medianPe')) m.medianPe = median(nowRows.map((c) => c.pe));
+    if (has('medianPb')) m.medianPb = median(nowRows.map((c) => c.pb));
+    if (has('medianRoe')) m.medianRoe = median(nowRows.map((c) => c.roe));
+    if (has('medianYield')) m.medianYield = median(nowRows.map((c) => c.dividendYield));
+    if (has('belowBook')) m.belowBook = nowRows.filter((c) => c.pb != null && c.pb < 1).length;
+    if (has('upYtd')) m.upYtd = nowRows.filter((c) => (c.chgYtd || 0) > 0).length;
+    if (has('advancing')) m.advancing = nowRows.filter((c) => (c.chg1d || 0) > 0).length;
+    if (has('declining')) m.declining = nowRows.filter((c) => (c.chg1d || 0) < 0).length;
+    if (has('foreignReporters')) m.foreignReporters = nowRows.filter((c) => (c.reportCurrency || baseCcy) !== baseCcy).length;
+    if (has('financials')) m.financials = nowRows.filter((c) => c.financial).length;
+    if (has('bankLike')) m.bankLike = nowRows.filter((c) => c.bankLike).length;
+    if (Array.isArray(m.sectors)) {
+      const by = new Map();
+      for (const c of nowRows) { const n = c.sector || 'Other'; if (!by.has(n)) by.set(n, []); by.get(n).push(c); }
+      m.sectors = [...by.entries()].map(([name, list]) => ({
+        name, count: list.length,
+        cap: list.reduce((a, c) => a + (c.marketCap || 0), 0),
+        pe: median(list.map((c) => c.pe)), pb: median(list.map((c) => c.pb)),
+        roe: median(list.map((c) => c.roe)), yield: median(list.map((c) => c.dividendYield)),
+        chgYtd: median(list.map((c) => c.chgYtd)),
+      })).sort((a, b) => b.cap - a.cap);
+    }
+  }
+  if (now.audit) {
+    const a = now.audit;
+    const set = (k, v) => { if (k in a) a[k] = v; };
+    set('companies', nowRows.length);
+    set('withStatements', nowRows.length);
+    set('pe', nowRows.filter((c) => c.pe != null).length);
+    set('pb', nowRows.filter((c) => c.pb != null).length);
+    set('roe', nowRows.filter((c) => c.roe != null).length);
+    set('dividendYield', nowRows.filter((c) => c.dividendYield != null).length);
+    set('netProfitTTM', nowRows.filter((c) => c.netIncomeTTM != null).length);
+    set('shortHistory', nowRows.filter((c) => c.shortHistory).length);
+    set('noRecentTrading', nowRows.filter((c) => c.noRecentTrading).length);
+    set('ttmStale', nowRows.filter((c) => c.ttmStale).length);
+    set('thinTrading', nowRows.filter((c) => c.thinTrading).length);
+    set('financials', nowRows.filter((c) => c.financial).length);
+    set('bankLike', nowRows.filter((c) => c.bankLike).length);
+    set('foreignReporters', nowRows.filter((c) => (c.reportCurrency || baseCcy) !== baseCcy).length);
+    set('currentShares', nowRows.filter((c) => c.sharesCurrent > 0).length);
+    for (const [listKey, flag] of [['shortHistoryCodes', 'shortHistory'], ['noRecentTradingCodes', 'noRecentTrading'], ['ttmStaleCodes', 'ttmStale'], ['thinTradingCodes', 'thinTrading']]) {
+      if (Array.isArray(a[listKey])) a[listKey] = nowRows.filter((c) => c[flag]).map((c) => c.code);
+    }
+  }
+
   writeJson(DATA(spec.file), now);
 
   // Detail pages: the builder deletes the directory before writing, so restore the omitted codes.
