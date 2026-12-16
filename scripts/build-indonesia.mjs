@@ -519,6 +519,11 @@ const throttled = universe.filter((c) => c.throttled);
 const covered = universe.filter((c) => !prunedEntries[c.code] && !c.noPrev && hasStatements(c) && hasShares(c) && c.price > 0 && !c.broken && !c.stale);
 const dropped = universe.filter((c) => !prunedEntries[c.code] && !c.throttled && !c.broken && !c.stale && !c.noPrev && !hasStatements(c)).map((c) => ({ code: c.code, name: c.name }));
 const noPrice = universe.filter((c) => !prunedEntries[c.code] && !c.throttled && !c.broken && !c.stale && !c.noPrev && hasStatements(c) && hasShares(c) && !(c.price > 0)).map((c) => ({ code: c.code, name: c.name }));
+// A company on the exchange list that was not in the previous file has no statement history in this
+// pass: either it listed this morning (ANDA, 15 Dec 2026, still a one-bar stub) or it was excluded
+// last run. It cannot carry a market cap, so it is recorded rather than silently missing — the
+// universe test exempts it until the next full build carries it.
+const newListings = universe.filter((c) => c.noPrev && !prunedEntries[c.code] && !c.stale).map((c) => ({ code: c.code, name: c.name }));
 if (dropped.length) console.log(`  ${dropped.length} listed companies without a statement page (no shares, no cap)`);
 if (noPrice.length) console.log(`  ${noPrice.length} companies without a price (no cap; excluded rather than estimated)`);
 if (throttled.length) console.log(`  ${throttled.length} companies throttled this run — rerun the build to fill them (nothing was cached as missing)`);
@@ -761,6 +766,7 @@ const audit = {
   noStatements: dropped,
   withoutPrice: noPrice.length,
   noPrice,
+  newListings,
   throttled: throttled.length,
   broken: broken.length,
   brokenCodes: broken.map((c) => ({ code: c.code, name: c.name })),

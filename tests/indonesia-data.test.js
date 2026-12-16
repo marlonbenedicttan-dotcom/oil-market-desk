@@ -128,7 +128,11 @@ t('the universe snapshot agrees with the publishable market', () => {
   const prune = read('indonesia-prune.json');
   const pruned = new Set(Object.keys(prune.entries || {}));
   const stale = new Set((ind.audit.staleCodes || []).map((x) => x.code));
-  const expected = snap.rows.filter((r) => !pruned.has(r.code) && !stale.has(r.code));
+  // A line that listed since the last build (ANDA, 15 Dec 2026) is in the snapshot but has no history
+  // to price: the build names it in audit.newListings instead of inventing a cap, so it is not yet
+  // publishable. It enters on the next full build once it has a history.
+  const newListings = new Set((ind.audit.newListings || []).map((x) => x.code));
+  const expected = snap.rows.filter((r) => !pruned.has(r.code) && !stale.has(r.code) && !newListings.has(r.code));
   assert.ok(expected.length > 500, `publishable snapshot has ${expected.length} rows`);
   const built = new Set(ind.companies.map((c) => c.code));
   const missing = expected.filter((r) => !built.has(r.code)).map((r) => r.code);

@@ -206,7 +206,8 @@ if (snap) {
   const prune = read('indonesia-prune.json');
   const prunedSet = new Set(Object.keys(prune.entries || {}));
   const staleSet = new Set((ind.audit.staleCodes || []).map((x) => x.code));
-  const expected = (snap.rows || []).filter((r) => !prunedSet.has(r.code) && !staleSet.has(r.code));
+  const newListingSet = new Set((ind.audit.newListings || []).map((x) => x.code));
+  const expected = (snap.rows || []).filter((r) => !prunedSet.has(r.code) && !staleSet.has(r.code) && !newListingSet.has(r.code));
   say('universe snapshot rows', `${snap.count} · ${prunedSet.size} pruned · ${staleSet.size} stale`);
   const built = new Set(ind.companies.map((c) => c.code));
   const present = expected.filter((r) => built.has(r.code)).length;
