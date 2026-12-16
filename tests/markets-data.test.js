@@ -17,7 +17,11 @@ const read = (f) => JSON.parse(readFileSync(join(ROOT, 'data', f), 'utf8'));
 // traded in weeks (delisted, halted, no prints). In a plain checkout the two are the same.
 function previous(file) {
   try {
-    return JSON.parse(execFileSync('git', ['show', `HEAD:data/${file}`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    // The datasets are big (companies.json 13.5 MB, korea.json 31 MB) and execFileSync's default
+    // buffer is 1 MB: without maxBuffer the call throws ENOBUFS, the catch returns null, and the test
+    // silently fell back to counting every dormant line — which is how the 16 Dec run saw "16 prices
+    // left behind" and refused to publish again.
+    return JSON.parse(execFileSync('git', ['show', `HEAD:data/${file}`], { cwd: ROOT, encoding: 'utf8', maxBuffer: 128 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }));
   } catch { return null; }
 }
 const idOf = (c) => String(c.ticker || c.code || '');
