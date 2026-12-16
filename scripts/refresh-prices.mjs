@@ -132,13 +132,13 @@ async function historical(c) {
     return true;
   } catch { return false; }
 }
-async function fillHistory(list) {
+async function fillHistory(list, pause = 140) {
   let ok = 0, fail = 0, i = 0;
   async function worker() {
     while (i < list.length) {
       const c = list[i++];
       if (await historical(c)) ok++; else fail++;
-      await sleep(140);
+      await sleep(pause);
     }
   }
   await Promise.all([worker(), worker(), worker(), worker()]);
@@ -156,6 +156,16 @@ console.log(`session: expected ${expected} · ${todo.length - stale.length} on i
 if (!NO_WAIT && stale.length) {
   const h = await fillHistory(stale);
   console.log(`historical close: ${h.ok} filled · ${h.fail} failed`);
+  // The endpoint refuses a burst: on 15 Dec 2026 a 1,506-symbol pass filled 1,332 and failed 174, of
+  // which only 17 were genuinely dormant. A cohort left on the old session fails the publish gate. So
+  // retry whatever is still behind, slower each time — a transient refusal must not block the day.
+  for (let pass = 1; pass <= 2; pass++) {
+    const behind = todo.filter((c) => (c.priceAsOf || '') < expected);
+    if (!behind.length) break;
+    await sleep(3000 * pass);
+    const r = await fillHistory(behind, 500);
+    console.log(`historical retry ${pass}: ${r.ok} filled · ${r.fail} failed`);
+  }
 }
 const still = todo.filter((c) => (c.priceAsOf || '') < expected).length;
 if (still) console.log(`warning: ${still} quotes are still behind ${expected} (no historical close published)`);
