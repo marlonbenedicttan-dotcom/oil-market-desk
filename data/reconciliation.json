@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-16T19:07:13.146Z",
+ "generated": "2026-12-17T01:58:23.493Z",
  "summary": {
-  "usable": 1427,
-  "match": 101,
-  "close": 713,
+  "usable": 1424,
+  "match": 100,
+  "close": 711,
   "diverge": 562,
   "diverge-immaterial": 31,
   "definition": 20,
-  "period-mismatch": 61,
+  "period-mismatch": 64,
   "no-nasdaq-data": 18
  },
  "companies": [
@@ -404,8 +404,8 @@
    "our": {
     "revenue": 303154000000,
     "netIncome": 9226000000,
-    "assets": 89045000000,
-    "equity": 35803000000,
+    "assets": 95167000000,
+    "equity": 23866000000,
     "marketCap": 451560962607,
     "price": 1011.81,
     "shares": 443869411
@@ -419,17 +419,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0,
-    "equity": 0
+    "assets": 0.06432902161463533,
+    "equity": 0.3334078149875709
    },
    "abs": {
     "revenue": 303154000000,
     "netIncome": 9226000000,
-    "assets": 0,
-    "equity": 0
+    "assets": 6122000000,
+    "equity": 11937000000
    },
-   "worst": 0,
-   "status": "match"
+   "worst": 0.3334078149875709,
+   "status": "diverge"
   },
   {
    "ticker": "CI",
@@ -2255,12 +2255,12 @@
    "ticker": "AVGO",
    "sector": "Technology",
    "period": "11/2/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 63887000000,
-    "netIncome": 23126000000,
-    "assets": 188148000000,
-    "equity": 99690000000,
+    "netIncome": 45466000000,
+    "assets": 203203000000,
+    "equity": 112488000000,
     "marketCap": 1719938840360,
     "price": 349.95,
     "shares": 4741273799
@@ -2273,18 +2273,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.09065203988349597,
-    "equity": 0.18455211154579196
+    "netIncome": 0.49135617824308275,
+    "assets": 0.15802424176808413,
+    "equity": 0.27732735936277647
    },
    "abs": {
     "revenue": 63887000000,
-    "netIncome": 23126000000,
-    "assets": 17056000000,
-    "equity": 18398000000
+    "netIncome": 45466000000,
+    "assets": 32111000000,
+    "equity": 31196000000
    },
-   "worst": 0.18455211154579196,
-   "status": "diverge"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "DAL",
@@ -22397,12 +22397,12 @@
    "ticker": "TTC",
    "sector": "Consumer",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 4510400000,
-    "netIncome": 316100000,
-    "assets": 3536000000,
-    "equity": 1336300000,
+    "netIncome": 385900000,
+    "assets": 3504700000,
+    "equity": 1338000000,
     "marketCap": 9076798000,
     "price": 99.21,
     "shares": 97904689
@@ -22415,18 +22415,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.02748868778280543,
-    "equity": 0.08050643363379895
+    "netIncome": 0.18087587457890644,
+    "assets": 0.018803321254315632,
+    "equity": 0.0793366820339916
    },
    "abs": {
     "revenue": 4510400000,
-    "netIncome": 316100000,
-    "assets": 97200000,
-    "equity": 117000000
+    "netIncome": 385900000,
+    "assets": 65900000,
+    "equity": 115300000
    },
-   "worst": 0.08050643363379895,
-   "status": "close"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "CNO",
@@ -29189,12 +29189,12 @@
    "ticker": "NDSN",
    "sector": "Industrials",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 2791687000,
-    "netIncome": 484474000,
-    "assets": 5947920000,
-    "equity": 3269059000,
+    "netIncome": 584008000,
+    "assets": 6119630000,
+    "equity": 3311629000,
     "marketCap": 18030998762,
     "price": 319.09,
     "shares": 55823516
@@ -29207,18 +29207,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.005083962124574641,
-    "equity": 0.06897642410247108
+    "netIncome": 0.1704325968137423,
+    "assets": 0.033000197724372224,
+    "equity": 0.08094445362086151
    },
    "abs": {
     "revenue": 2791687000,
-    "netIncome": 484474000,
-    "assets": 30239000,
-    "equity": 225488000
+    "netIncome": 584008000,
+    "assets": 201949000,
+    "equity": 268058000
    },
-   "worst": 0.06897642410247108,
-   "status": "close"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "MPWR",
