@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-17T15:39:15.070Z",
+ "generated": "2026-12-18T00:43:53.624Z",
  "summary": {
-  "usable": 1424,
-  "match": 100,
-  "close": 711,
-  "diverge": 562,
+  "usable": 1419,
+  "match": 99,
+  "close": 708,
+  "diverge": 561,
   "diverge-immaterial": 31,
   "definition": 20,
-  "period-mismatch": 64,
+  "period-mismatch": 69,
   "no-nasdaq-data": 18
  },
  "companies": [
@@ -3130,12 +3130,12 @@
    "ticker": "DE",
    "sector": "Industrials",
    "period": "11/2/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 45684000000,
-    "netIncome": 5027000000,
-    "assets": 107607000000,
-    "equity": 27990000000,
+    "netIncome": 4860000000,
+    "assets": 105568000000,
+    "equity": 28248000000,
     "marketCap": 164840888134,
     "price": 604.01,
     "shares": 270107282
@@ -3148,18 +3148,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.014971144999860604,
-    "equity": 0.07288317256162916
+    "netIncome": 0.03322060871295007,
+    "assets": 0.0040378882221970645,
+    "equity": 0.08135089209855564
    },
    "abs": {
     "revenue": 45684000000,
-    "netIncome": 5027000000,
-    "assets": 1611000000,
-    "equity": 2040000000
+    "netIncome": 4860000000,
+    "assets": 428000000,
+    "equity": 2298000000
    },
-   "worst": 0.07288317256162916,
-   "status": "close"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "MOH",
@@ -7934,8 +7934,8 @@
    "our": {
     "revenue": 18424600000,
     "netIncome": -87600000,
-    "assets": 30273400000,
-    "equity": 7450400000,
+    "assets": 30264800000,
+    "equity": 8437200000,
     "marketCap": 16179632977,
     "price": 30.29,
     "shares": 533582081
@@ -7949,17 +7949,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.008479391148665165,
-    "equity": 0.011006120476752927
+    "assets": 0.00819764214533055,
+    "equity": 0.12667709666714075
    },
    "abs": {
     "revenue": 18424600000,
     "netIncome": 87600000,
-    "assets": 256700000,
-    "equity": 82000000
+    "assets": 248100000,
+    "equity": 1068800000
    },
-   "worst": 0.011006120476752927,
-   "status": "match"
+   "worst": 0.12667709666714075,
+   "status": "diverge"
   },
   {
    "ticker": "GT",
@@ -14615,12 +14615,12 @@
    "ticker": "ABM",
    "sector": "Consumer",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 8745900000,
-    "netIncome": 162400000,
-    "assets": 5601000000,
-    "equity": 1790200000,
+    "netIncome": 197700000,
+    "assets": 5667800000,
+    "equity": 1847800000,
     "marketCap": 2989930338,
     "price": 51.19,
     "shares": 60177625
@@ -14633,18 +14633,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.059185859667916445,
-    "equity": 0.0025695453022008714
+    "netIncome": 0.17855336368234698,
+    "assets": 0.07027418045802604,
+    "equity": 0.03366165169390627
    },
    "abs": {
     "revenue": 8745900000,
-    "netIncome": 162400000,
-    "assets": 331500000,
-    "equity": 4600000
+    "netIncome": 197700000,
+    "assets": 398300000,
+    "equity": 62200000
    },
-   "worst": 0.059185859667916445,
-   "status": "close"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "NOV",
@@ -17065,12 +17065,12 @@
    "ticker": "SNPS",
    "sector": "Technology",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 7054178000,
-    "netIncome": 1332220000,
-    "assets": 47726263000,
-    "equity": 31152539000,
+    "netIncome": 789895000,
+    "assets": 48073866000,
+    "equity": 30610579000,
     "marketCap": 90486033325,
     "price": 451.12,
     "shares": 191636646
@@ -17083,18 +17083,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.010330815309682778,
-    "equity": 0.09068079491048868
+    "netIncome": 0.40708366486015823,
+    "assets": 0.0031227928084048466,
+    "equity": 0.07458130733169079
    },
    "abs": {
     "revenue": 7054178000,
-    "netIncome": 1332220000,
-    "assets": 498198000,
-    "equity": 2824937000
+    "netIncome": 789895000,
+    "assets": 150595000,
+    "equity": 2282977000
    },
-   "worst": 0.09068079491048868,
-   "status": "close"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "PENN",
@@ -20110,12 +20110,12 @@
    "ticker": "KEYS",
    "sector": "Industrials",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 5375000000,
-    "netIncome": 850000000,
-    "assets": 11921000000,
-    "equity": 6571000000,
+    "netIncome": 1513000000,
+    "assets": 12570000000,
+    "equity": 6952000000,
     "marketCap": 56110965505,
     "price": 314.82,
     "shares": 171817127
@@ -20128,18 +20128,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.05200905964264743,
-    "equity": 0.10500684827271344
+    "netIncome": 0.43820224719101125,
+    "assets": 0.10095465393794749,
+    "equity": 0.15405638665132337
    },
    "abs": {
     "revenue": 5375000000,
-    "netIncome": 850000000,
-    "assets": 620000000,
-    "equity": 690000000
+    "netIncome": 1513000000,
+    "assets": 1269000000,
+    "equity": 1071000000
    },
-   "worst": 0.10500684827271344,
-   "status": "diverge"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "HAS",
@@ -42951,12 +42951,12 @@
    "ticker": "PLAB",
    "sector": "Technology",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 849294000,
-    "netIncome": 190234000,
-    "assets": 1990743000,
-    "equity": 1280694000,
+    "netIncome": 122703000,
+    "assets": 2079717000,
+    "equity": 1341449000,
     "marketCap": 1167553935,
     "price": 19.29,
     "shares": 58997167
@@ -42969,18 +42969,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0.28296203622906524,
-    "assets": 0.09353743803193079,
-    "equity": 0.08363043787196629
+    "netIncome": 0.1004508632381511,
+    "assets": 0.13231752204747088,
+    "equity": 0.1251333446146667
    },
    "abs": {
     "revenue": 849294000,
-    "netIncome": 190234000,
-    "assets": 186209000,
-    "equity": 107105000
+    "netIncome": 122703000,
+    "assets": 275183000,
+    "equity": 167860000
    },
-   "worst": 0.28296203622906524,
-   "status": "diverge"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "MKTX",
