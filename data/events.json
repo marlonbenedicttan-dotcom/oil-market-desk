@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T14:39:58.959Z",
+ "updated": "2026-12-18T15:33:05.998Z",
  "events": [
   {
    "date": "2026-12-22",
@@ -275,17 +275,6 @@
    "basis": "expected",
    "weight": 0.006737,
    "days": 19
-  },
-  {
-   "date": "2027-01-08",
-   "kind": "earnings",
-   "ticker": "MU",
-   "name": "MICRON TECHNOLOGY INC",
-   "label": "MU · Q1 report expected",
-   "detail": "period ends 2026-12-03 · filed 36 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 1.081133,
-   "days": 20
   },
   {
    "date": "2027-01-08",
@@ -16478,6 +16467,17 @@
    "basis": "expected",
    "weight": 0.329504,
    "days": 90
+  },
+  {
+   "date": "2027-03-22",
+   "kind": "earnings",
+   "ticker": "MU",
+   "name": "MICRON TECHNOLOGY INC",
+   "label": "MU · quarterly report expected",
+   "detail": "period ends 2027-03-04 · filed 18 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 1.081133,
+   "days": 93
   }
  ]
 }
