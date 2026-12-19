@@ -22,6 +22,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 4173);
 const UA = { 'User-Agent': 'Mozilla/5.0 (oil-basis)' };
+let eiaCheckCache = null;      // /api/eia-check result, refreshed at most once a minute
 
 // Annual macro snapshot (IMF WEO), refreshed by the scheduled scripts/fetch-macro.mjs job. The
 // IMF API is blocked from this host, so we serve the committed snapshot instead. Read once at
@@ -6087,6 +6088,30 @@ const server = http.createServer(async (req, res) => {
         }])),
       } : null,
     }));
+  }
+  // Diagnostic for the deployed EIA key: 403 from api.eia.gov is either a missing/invalid key (JSON
+  // API_KEY_MISSING / API_KEY_INVALID) or a WAF block (an HTML Access Denied page). This returns only
+  // the status and EIA's error code — never the key — and caches the answer for a minute.
+  if (url.pathname === '/api/eia-check') {
+    const t = Date.now();
+    if (!eiaCheckCache || t - eiaCheckCache.at > 60e3) {
+      const key = (process.env.EIA_API_KEY || '').trim();
+      if (!key) eiaCheckCache = { at: t, body: { configured: false } };
+      else {
+        try {
+          const p = new URLSearchParams({ api_key: key, frequency: 'weekly', 'data[0]': 'value', 'facets[series][]': 'WCRSTUS1', 'sort[0][column]': 'period', 'sort[0][direction]': 'desc', length: '1' });
+          const r = await fetch(`https://api.eia.gov/v2/petroleum/stoc/wstk/data/?${p}`, { headers: UA });
+          const text = await r.text();
+          let code = null, json = true;
+          try { code = JSON.parse(text)?.error?.code || null; } catch { json = false; }
+          eiaCheckCache = { at: t, body: { configured: true, status: r.status, code, json, blocked: !json } };
+        } catch (e) {
+          eiaCheckCache = { at: t, body: { configured: true, error: String(e.message || e) } };
+        }
+      }
+    }
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    return res.end(JSON.stringify(eiaCheckCache.body));
   }
   // The API is the expensive surface, and the one a scraper or a runaway tab hammers. Local traffic
   // is exempt: the test suite makes far more calls than a person ever will.
