@@ -823,15 +823,12 @@ const INV_SERIES = {
   spr: { id: 'WCSSTUS1', label: 'SPR' },
 };
 async function eiaStocks(id, weeks = 320) {
-  // FRED mirrors the EIA weekly petroleum stocks under the same series IDs (WCESTUS1, WGTSTUS1 …).
-  // EIA's Akamai edge has been serving Render an HTML 403 (20 Dec 2026: /api/eia-check says
-  // blocked:true, not API_KEY_INVALID); the stocks panel must not go blank when that happens.
-  const fromFred = async () => {
-    const s = await fredSeries(id, weeks * 7, { quiet: true });
-    return Object.entries(s).sort((a, b) => a[0].localeCompare(b[0])).map(([period, value]) => ({ period, value }));
-  };
+  // FRED does not mirror these weekly stocks series (WCESTUS1 -> 403, WGTSTUS1 / Cushing -> 404 on
+  // 20 Dec 2026), so there is no useful second source here. The EIA transport itself (eiaGet) already
+  // retries through the Cloudflare Worker when EIA's edge blocks Render; a key EIA refuses outright
+  // leaves this panel empty until the key is replaced.
   const key = process.env.EIA_API_KEY;
-  if (!key) return fromFred();
+  if (!key) return [];
   const p = new URLSearchParams();
   p.set('api_key', key); p.set('frequency', 'weekly');
   p.append('data[0]', 'value'); p.append('facets[series][]', id);
@@ -839,11 +836,11 @@ async function eiaStocks(id, weeks = 320) {
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
   try {
     const res = await eiaGet('/v2/petroleum/stoc/wstk/data/', p);
-    if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status} — using FRED`); return fromFred(); }
+    if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status}`); return []; }
     return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
   } catch (e) {
-    console.error(`[eia stocks] ${id} -> ${e.message} — using FRED`);
-    return fromFred();
+    console.error(`[eia stocks] ${id} -> ${e.message}`);
+    return [];
   }
 }
 async function eiaWeekly(route, id, weeks = 320) {
