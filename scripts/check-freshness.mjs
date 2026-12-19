@@ -18,6 +18,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MARKET = process.env.MARKET_URL || 'https://oil-market-desk.onrender.com';
 const DAY = 864e5;
 const now = Date.now();
+const LIVE_TIMEOUT_MS = Number(process.env.LIVE_TIMEOUT_MS) > 0 ? Number(process.env.LIVE_TIMEOUT_MS) : 45_000;
 const POLICY = JSON.parse(readFileSync(join(ROOT, 'config', 'freshness-policy.json'), 'utf8'));
 
 // Hours a dataset may lag before it counts as stale. Each limit is the longest scheduled gap plus a
@@ -142,7 +143,7 @@ try {
 // Live feeds: fetched when the page asks, so they never appear in the repository. If the site is
 // unreachable this is skipped rather than failing the run — the data files above still prove the rest.
 const getJSON = async (path) => {
-  const res = await fetch(MARKET + path, { signal: AbortSignal.timeout(20000) });
+  const res = await fetch(MARKET + path, { signal: AbortSignal.timeout(LIVE_TIMEOUT_MS) });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 };
@@ -174,7 +175,7 @@ try {
     add('Commodity spot (live)', lag <= POLICY.live.commoditySpotMaxAgeDays, `latest spot ${physical} · ${lag.toFixed(1)}d old (source lags 1–3d)`);
   }
 } catch (e) {
-  add('Commodity feeds (live)', true, `skipped — ${MARKET} unreachable (${e.message})`, 'skip');
+  add('Commodity feeds (live)', false, `${MARKET} unreachable (${e.message})`);
 }
 
 // The board itself has to move, and the deployed worker must not cache it. Its own dates stay valid
@@ -194,7 +195,7 @@ try {
   add('Price board advances (live)', advanced != null,
     advanced ? `updated advanced ${first.updated} → ${advanced}` : `updated stuck at ${first.updated || 'none'} for two minutes`);
 } catch (e) {
-  add('Price board advances (live)', true, `skipped — ${MARKET} unreachable (${e.message})`, 'skip');
+  add('Price board advances (live)', false, `${MARKET} unreachable (${e.message})`);
 }
 
 try {
@@ -204,7 +205,7 @@ try {
   add('Worker does not cache the board (live)', Boolean(block) && !paths.includes('/api/market'),
     block ? `SWR: ${paths.join(', ')}` : 'API_SWR not found in the deployed sw.js');
 } catch (e) {
-  add('Worker does not cache the board (live)', true, `skipped — sw.js unreachable (${e.message})`, 'skip');
+  add('Worker does not cache the board (live)', false, `sw.js unreachable (${e.message})`);
 }
 
 try {
@@ -213,7 +214,7 @@ try {
   const lag = p ? (now - Date.parse(p)) / DAY : Infinity;
   add('EIA inventories (live)', lag <= POLICY.live.inventoryMaxAgeDays, `${p || 'none'} · ${Number.isFinite(lag) ? lag.toFixed(1) + 'd old' : 'no data'}`);
 } catch (e) {
-  add('EIA inventories (live)', true, 'skipped — inventories unreachable', 'skip');
+  add('EIA inventories (live)', false, `inventories unreachable (${e.message})`);
 }
 
 for (const r of rows) {
