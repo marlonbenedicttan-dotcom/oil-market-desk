@@ -357,7 +357,15 @@ async function eiaSeries(id, days = 220) {
   p.append('sort[0][direction]', 'asc');
   p.set('length', '5000');
   const res = await fetch(`https://api.eia.gov/v2/petroleum/pri/spt/data/?${p}`, { headers: UA });
-  if (!res.ok) throw new Error(`eia ${id} -> ${res.status}`);
+  if (!res.ok) {
+    // EIA answers 403 for a missing, revoked or rate-limited key. This series only feeds the spot
+    // price of a few refined products and spotSeries has a FRED mirror; throwing here escaped the
+    // Promise.all in buildMarket and blanked the whole /api/market board (20 Dec 2026). Log the
+    // body's short error code too — 403 means the Render key needs replacing, not a retry.
+    const why = (await res.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 140);
+    console.error(`[eia] ${id} -> ${res.status} ${why} — using the FRED fallback`);
+    return {};
+  }
   const json = await res.json();
   const out = {};
   for (const row of json.response?.data || []) out[row.period] = parseFloat(row.value);
@@ -365,13 +373,19 @@ async function eiaSeries(id, days = 220) {
 }
 
 // Spot series: FRED directly, or EIA (needs a free key) with the FRED mirror of the same series as the
-// fallback — so the two spot-only energy instruments are never blank just because no key was set.
-const spotSeries = (b, days) => (!b.physical
-  ? Promise.resolve({})
-  : b.source === 'eia'
-    ? eiaSeries(b.physical, days).then((s) => (Object.keys(s).length ? s : (b.fredFallback ? fredSeries(b.fredFallback, days) : {})))
-    : fredSeries(b.physical, days).catch(() => ({})));   // FRED can 403/return maintenance: the paper
-// price is what matters, the physical spot is only the basis. Never let one dead feed take the app down.
+// fallback — so the two spot-only energy instruments are never blank just because no key was set or
+// the key stops working. Never let one dead feed take the app down: a rejected EIA request must land
+// on the FRED mirror, not reject the market board.
+const spotSeries = (b, days) => {
+  if (!b.physical) return Promise.resolve({});
+  const mirror = () => (b.fredFallback ? fredSeries(b.fredFallback, days).catch(() => ({})) : Promise.resolve({}));
+  if (b.source === 'eia') {
+    return eiaSeries(b.physical, days)
+      .then((s) => (Object.keys(s).length ? s : mirror()))
+      .catch(() => mirror());
+  }
+  return mirror();     // FRED can 403/return maintenance: the paper price is what matters, the spot is the basis
+};
 
 // ---------------------------------------------------------------------------
 // Cache
@@ -764,7 +778,7 @@ async function eiaStocks(id, weeks = 320) {
   p.set('start', new Date(Date.now() - weeks * 7 * 864e5).toISOString().slice(0, 10));
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
   const res = await fetch(`https://api.eia.gov/v2/petroleum/stoc/wstk/data/?${p}`, { headers: UA });
-  if (!res.ok) throw new Error(`eia stocks ${id} -> ${res.status}`);
+  if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status}`); return []; }
   return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
 }
 async function eiaWeekly(route, id, weeks = 320) {
@@ -776,7 +790,7 @@ async function eiaWeekly(route, id, weeks = 320) {
   p.set('start', new Date(Date.now() - weeks * 7 * 864e5).toISOString().slice(0, 10));
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
   const res = await fetch(`https://api.eia.gov/v2/${route}/data/?${p}`, { headers: UA });
-  if (!res.ok) throw new Error(`eia ${id} -> ${res.status}`);
+  if (!res.ok) { console.error(`[eia] ${id} -> ${res.status}`); return []; }
   return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
 }
 async function getInventories() {
