@@ -6105,6 +6105,19 @@ const server = http.createServer(async (req, res) => {
   // API_KEY_MISSING / API_KEY_INVALID) or a WAF block (an HTML Access Denied page). This returns only
   // the status and EIA's error code — never the key — and caches the answer for a minute.
   if (url.pathname === '/api/eia-check') {
+    // ?fred=<series id> probes FRED from the deployed host (FRED blocks some networks, allows others).
+    const fredId = String(url.searchParams.get('fred') || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 40);
+    if (fredId) {
+      try {
+        const r = await fetch(`https://fred.stlouisfed.org/graph/fredgraph.csv?id=${fredId}&cosd=2025-01-01`, { headers: UA });
+        const text = await r.text();
+        res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        return res.end(JSON.stringify({ fred: fredId, status: r.status, bytes: text.length, head: text.slice(0, 160), tail: text.slice(-140) }));
+      } catch (e) {
+        res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+        return res.end(JSON.stringify({ fred: fredId, error: String(e.message || e) }));
+      }
+    }
     const t = Date.now();
     if (!eiaCheckCache || t - eiaCheckCache.at > 60e3) {
       const key = (process.env.EIA_API_KEY || '').trim();
