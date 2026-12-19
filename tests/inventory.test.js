@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inventoryBands } from '../src/lib.js';
+import { parseEiaHistory } from '../src/eia-history.js';
 
 // Fridays in ISO week 28 across six years — the same seasonal week.
 const ROWS = [
@@ -43,4 +44,21 @@ test('inventoryBands ignores rows without a usable value', () => {
   const out = inventoryBands([...ROWS, { period: '2026-07-17', value: null }, { period: '2026-07-24' }], 156, 5);
   assert.equal(out.length, 6);
   assert.equal(out.at(-1).period, '2026-07-10');
+});
+
+test('parseEiaHistory reads EIA weekly month rows and keeps the newest observations', () => {
+  const html = `
+    <tr><td class='B6'>&nbsp;&nbsp;2026-Nov</td>
+      <td class='B5'>11/06&nbsp;</td><td class='B3'>414,417&nbsp;&nbsp;</td>
+      <td class='B5'>11/13&nbsp;</td><td class='B3'>417,797&nbsp;&nbsp;</td>
+      <td class='B5'>&nbsp;</td><td class='B3'>&nbsp;</td></tr>
+    <tr><td class='B6'>&nbsp;&nbsp;2026-Dec</td>
+      <td class='B5'>12/04&nbsp;</td><td class='B3'>424,555&nbsp;&nbsp;</td>
+      <td class='B5'>12/11&nbsp;</td><td class='B3'>422,481&nbsp;&nbsp;</td>
+      <td class='B5'>&nbsp;</td><td class='B3'>&nbsp;</td></tr>`;
+  assert.deepEqual(parseEiaHistory(html, 3), [
+    { period: '2026-11-13', value: 417797 },
+    { period: '2026-12-04', value: 424555 },
+    { period: '2026-12-11', value: 422481 },
+  ]);
 });

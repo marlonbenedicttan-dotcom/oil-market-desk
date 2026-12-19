@@ -16,6 +16,7 @@ import { parseRef, yahooSymbol, normalizeQuote, chunk } from './src/quotes.js';
 import { growthRates, fromJapanHistory } from './src/growth.js';
 import { REGIME_BOARD, keepLastGood, buildRegimeRow } from './src/regime.js';
 import { RISK_SERIES, keepLastSeries, latestDate } from './src/risk.js';
+import { parseEiaHistory } from './src/eia-history.js';
 import { sgn, businessDaysSince, horizonDeltas, horizonDeltasAbs, isoWeek, monthly, pctOver, pctOverDays, percentile, lastNonNull, escHtml, webhookPayload, realizedVol, computeCracks, computeCrush, computeSteel, buildRelValueRow, relValueZone, ordinal, alignPriceToRows, inventoryBands, backAdjust, pearson, logReturns, frontExpiry, curveTightness, inventoryTightness, weightedScore, seasonalGrade, seasonalAhead, contractMonthsBetween, signedPosition, signedMove, stretchScore, sdLabel, attributeMoves, newsContextOk, METHODOLOGY, positioningFlag, positioningRead, positioningDivergence, maxDrawdown, drawdownNow, realizedVolTerm, volPercentile, volVsOwnWord, corrMatrix, fxAdjust, parseOcc, drawdownWord, volWord, volTrend, corrShift, pairGroups, topPairs, bestDiversifier, riskRead, priorityOf, rankByPriority, clusterEvents, scoreEvents, selectEvents, explainRows } from './src/lib.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -823,12 +824,27 @@ const INV_SERIES = {
   spr: { id: 'WCSSTUS1', label: 'SPR' },
 };
 async function eiaStocks(id, weeks = 320) {
-  // FRED does not mirror these weekly stocks series (WCESTUS1 -> 403, WGTSTUS1 / Cushing -> 404 on
-  // 20 Dec 2026), so there is no useful second source here. The EIA transport itself (eiaGet) already
-  // retries through the Cloudflare Worker when EIA's edge blocks Render; a key EIA refuses outright
-  // leaves this panel empty until the key is replaced.
+  // EIA's JSON edge can block Render even when its public historical HTML remains available. Use the
+  // HTML history as the first no-key fallback; FRED is a last resort for installations where EIA HTML
+  // is unavailable too.
+  const fromEiaHistory = async () => {
+    try {
+      const url = `https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=${encodeURIComponent(id)}&f=W`;
+      const res = await fetch(url, { headers: UA });
+      if (!res.ok) return [];
+      return parseEiaHistory(await res.text(), weeks);
+    } catch { return []; }
+  };
+  const fromFred = async () => {
+    const s = await fredSeries(id, weeks * 7, { quiet: true });
+    return Object.entries(s).sort((a, b) => a[0].localeCompare(b[0])).map(([period, value]) => ({ period, value }));
+  };
+  const fallback = async () => {
+    const history = await fromEiaHistory();
+    return history.length ? history : fromFred();
+  };
   const key = process.env.EIA_API_KEY;
-  if (!key) return [];
+  if (!key) return fallback();
   const p = new URLSearchParams();
   p.set('api_key', key); p.set('frequency', 'weekly');
   p.append('data[0]', 'value'); p.append('facets[series][]', id);
@@ -836,11 +852,12 @@ async function eiaStocks(id, weeks = 320) {
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
   try {
     const res = await eiaGet('/v2/petroleum/stoc/wstk/data/', p);
-    if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status}`); return []; }
-    return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
+    if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status} — using EIA history/FRED`); return fallback(); }
+    const rows = ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
+    return rows.length ? rows : fallback();
   } catch (e) {
-    console.error(`[eia stocks] ${id} -> ${e.message}`);
-    return [];
+    console.error(`[eia stocks] ${id} -> ${e.message} — using EIA history/FRED`);
+    return fallback();
   }
 }
 async function eiaWeekly(route, id, weeks = 320) {
