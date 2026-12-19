@@ -30,6 +30,11 @@ const GAS = 'NW2_EPG0_SWO_R48_BCF';
 const WEEKS = 320;
 const start = new Date(Date.now() - WEEKS * 7 * 864e5).toISOString().slice(0, 10);
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// EIA's edge answers a burst with an HTML 403 (no JSON error code) that clears in seconds — one
+// request at a time with a gap, and retry a block with backoff. A JSON 403 (API_KEY_INVALID) is a
+// real key problem and is not retried.
 async function series(route, id) {
   const p = new URLSearchParams({ api_key: KEY, frequency: 'weekly', start });
   p.append('data[0]', 'value');
@@ -37,17 +42,31 @@ async function series(route, id) {
   p.append('sort[0][column]', 'period');
   p.append('sort[0][direction]', 'asc');
   p.set('length', '1000');
-  const res = await fetch(`https://api.eia.gov/v2/${route}/data/?${p}`, { headers: { 'User-Agent': 'Mozilla/5.0 (oil-basis)' } });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`${id} -> HTTP ${res.status} ${text.slice(0, 120)}`);
-  const j = JSON.parse(text);
-  return (j.response?.data || [])
-    .map((r) => ({ period: r.period, value: parseFloat(r.value) }))
-    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.period || '') && Number.isFinite(r.value));
+  const url = `https://api.eia.gov/v2/${route}/data/?${p}`;
+  const waits = [0, 25000, 60000];
+  let lastErr = null;
+  for (const wait of waits) {
+    if (wait) { console.warn(`${id}: retrying in ${wait / 1000}s`); await sleep(wait); }
+    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (oil-basis)', Accept: 'application/json' } });
+    const text = await res.text();
+    let j = null;
+    try { j = JSON.parse(text); } catch { /* HTML block page */ }
+    if (res.ok && j) {
+      return (j.response?.data || [])
+        .map((r) => ({ period: r.period, value: parseFloat(r.value) }))
+        .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.period || '') && Number.isFinite(r.value));
+    }
+    const code = j?.error?.code || null;
+    lastErr = new Error(`${id} -> HTTP ${res.status} ${code || (j ? text.slice(0, 100) : 'HTML block')}`);
+    if (code === 'API_KEY_INVALID' || code === 'API_KEY_MISSING') break;   // a real key error: do not retry
+  }
+  throw lastErr;
 }
 
 const stocks = {};
+let i = 0;
 for (const [k, id] of Object.entries(STOCKS)) {
+  if (i++) await sleep(8000);              // one request at a time; see the burst note above
   try {
     stocks[k] = await series('petroleum/stoc/wstk', id);
     console.log(`${k.padEnd(11)} ${String(stocks[k].length).padStart(4)} weeks · last ${stocks[k].at(-1)?.period} = ${stocks[k].at(-1)?.value}`);
@@ -57,6 +76,7 @@ for (const [k, id] of Object.entries(STOCKS)) {
 }
 let gas = [];
 try {
+  await sleep(8000);
   gas = await series('natural-gas/stor/wkly', GAS);
   console.log(`gas         ${String(gas.length).padStart(4)} weeks · last ${gas.at(-1)?.period} = ${gas.at(-1)?.value}`);
 } catch (e) {
@@ -71,6 +91,11 @@ for (const k of Object.keys(STOCKS)) {
 }
 if (!gas.length && Array.isArray(prev?.gas)) gas = prev.gas;
 
+const anyStock = Object.values(stocks).some((a) => Array.isArray(a) && a.length);
+if (!anyStock && !gas.length) {
+  console.error('every series failed — refusing to write an empty snapshot');
+  process.exit(1);
+}
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 if (prev && same(prev.stocks, stocks) && same(prev.gas, gas)) {
   console.log('unchanged — no write');
