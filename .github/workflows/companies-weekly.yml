@@ -17,7 +17,7 @@ permissions:
 jobs:
   rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 360
     env:
       # A deferral stays green while HEAD's dataset is inside this window and fails once it is
       # not: one missed session is a retry, the second is an outage (scripts/defer-guard.mjs).
@@ -101,6 +101,10 @@ jobs:
           bash scripts/ci-audit.sh node scripts/audit-universe.mjs
       - name: Korea (DART, optional)
         continue-on-error: true
+        # Optional, but not allowed to eat the job's clock: without a cap this step hung for hours
+        # and the job timeout cancelled the whole weekly rebuild before it could commit. A normal
+        # Korea pass takes ~85 min; 120 leaves room, and a hung run is cut and the commit proceeds.
+        timeout-minutes: 120
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: |

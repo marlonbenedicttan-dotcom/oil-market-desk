@@ -286,8 +286,25 @@ async function getLiveQuotes(refs) {
 }
 
 const fredWarned = new Set();
+// When FRED's Akamai edge blocks `/graph/fredgraph.csv` (403 Access Denied from a datacenter IP), the
+// series page at `/data/<id>` on the same host still renders the observations: daily series in a
+// `#YYYY-MM-DD| value` block, lower-frequency ones in a plain HTML table. Parse either.
+function fredPageSeries(html, cosd) {
+  const out = {};
+  const put = (d, v) => {
+    if (!d || d < cosd || !v || v === '.') return;
+    const n = parseFloat(String(v).replace(/,/g, ''));
+    if (Number.isFinite(n)) out[d] = n;
+  };
+  for (const m of html.matchAll(/^\s*#(\d{4}-\d{2}-\d{2})\|\s*([^\s<]+)\s*$/gm)) put(m[1], m[2]);
+  if (!Object.keys(out).length) {
+    for (const m of html.matchAll(/<th scope="row"[^>]*>(\d{4}-\d{2}-\d{2})<\/th>\s*<td[^>]*>([^<]+)<\/td>/g)) put(m[1], m[2].trim());
+  }
+  return out;
+}
 async function fredSeries(id, days = 220, { quiet = false } = {}) {
   const cosd = new Date(Date.now() - days * 864e5).toISOString().slice(0, 10);
+  let csvErr = null;
   // FRED is a best-effort feed: it 403s under load and answers HTTP 200 with a "Site Maintenance"
   // page during outages. A dead series must degrade to "no spot data" (the futures price still works),
   // never reject — one rejection used to empty the whole market/screener response.
@@ -306,7 +323,18 @@ async function fredSeries(id, days = 220, { quiet = false } = {}) {
     if (Object.keys(out).length < 5) throw new Error('too few observations');
     return out;
   } catch (e) {
-    if (!quiet && !fredWarned.has(id)) { fredWarned.add(id); console.warn(`[fred] ${id}: ${e.message} — continuing without it`); }
+    csvErr = e;
+  }
+  // Fallback: the series page itself (same data, different edge rule).
+  try {
+    const res = await fetch(`https://fred.stlouisfed.org/data/${encodeURIComponent(id)}`, { headers: UA, redirect: 'follow' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const html = await res.text();
+    const out = fredPageSeries(html, cosd);
+    if (Object.keys(out).length < 5) throw new Error('too few observations');
+    return out;
+  } catch (e) {
+    if (!quiet && !fredWarned.has(id)) { fredWarned.add(id); console.warn(`[fred] ${id}: ${csvErr.message}; page fallback: ${e.message} — continuing without it`); }
     return {};
   }
 }
@@ -378,13 +406,16 @@ async function eiaSeries(id, days = 220) {
 // on the FRED mirror, not reject the market board.
 const spotSeries = (b, days) => {
   if (!b.physical) return Promise.resolve({});
-  const mirror = () => (b.fredFallback ? fredSeries(b.fredFallback, days).catch(() => ({})) : Promise.resolve({}));
+  // The FRED series is the instrument's own physical id; EIA instruments name their FRED mirror.
+  const fred = () => (b.fredFallback || b.source !== 'eia'
+    ? fredSeries(b.fredFallback || b.physical, days).catch(() => ({}))
+    : Promise.resolve({}));
   if (b.source === 'eia') {
     return eiaSeries(b.physical, days)
-      .then((s) => (Object.keys(s).length ? s : mirror()))
-      .catch(() => mirror());
+      .then((s) => (Object.keys(s).length ? s : fred()))
+      .catch(() => fred());
   }
-  return mirror();     // FRED can 403/return maintenance: the paper price is what matters, the spot is the basis
+  return fred();     // FRED can 403/return maintenance: the paper price is what matters, the spot is the basis
 };
 
 // ---------------------------------------------------------------------------
