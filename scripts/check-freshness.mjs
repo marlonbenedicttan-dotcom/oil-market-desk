@@ -18,34 +18,21 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MARKET = process.env.MARKET_URL || 'https://oil-market-desk.onrender.com';
 const DAY = 864e5;
 const now = Date.now();
+const POLICY = JSON.parse(readFileSync(join(ROOT, 'config', 'freshness-policy.json'), 'utf8'));
 
 // Hours a dataset may lag before it counts as stale. Each limit is the longest scheduled gap plus a
 // session: companies-daily runs Tue–Sat 08:00 UTC, so Saturday→Tuesday is 96h; Taiwan runs Mon–Fri
 // (72h) and the Hong Kong/Australia/India/Indonesia/Brazil/South Africa jobs run Mon–Fri (72h). A flat
 // 36h was reporting every scheduled weekend gap as a stopped job. The dedicated check still catches a
 // genuinely missed run: a Tuesday failure leaves Wednesday >108h old.
-const DATASETS = [
-  ['US prices & fundamentals', 'companies.json', 72],
-  ['Japan', 'japan.json', 72],
-  ['Korea', 'korea.json', 72],
-  ['Taiwan', 'taiwan.json', 84],
-  ['Hong Kong', 'hongkong.json', 84],
-  ['Australia', 'australia.json', 84],
-  ['India', 'india.json', 84],
-  ['Indonesia', 'indonesia.json', 84],
-  ['Brazil', 'brazil.json', 84],
-  ['South Africa', 'southafrica.json', 84],
-  ['US filing tracker', 'filings-state.json', 36],
-  ['Calendar events', 'events.json', 72],
-  ['Valuation history', 'valuation.json', 24 * 10],
-];
+const DATASETS = POLICY.datasets;
 
 const rows = [];
 const add = (label, ok, msg, kind = 'data') => rows.push({ label, ok, msg, kind });
 
-for (const [label, file, maxH] of DATASETS) {
-  const limit = Number(process.env.MAX_AGE_HOURS) && /prices|Japan|Korea|Taiwan|Hong Kong|Australia|India|Indonesia|Brazil|South Africa|filing/.test(label)
-    ? Number(process.env.MAX_AGE_HOURS) : maxH;
+for (const { label, file, maxAgeHours, id } of DATASETS) {
+  const limit = Number(process.env.MAX_AGE_HOURS) && id !== 'valuation'
+    ? Number(process.env.MAX_AGE_HOURS) : maxAgeHours;
   try {
     const d = JSON.parse(readFileSync(join(ROOT, 'data', file), 'utf8'));
     const t = Date.parse(d.updated || d.fetched || '');
@@ -62,20 +49,9 @@ for (const [label, file, maxH] of DATASETS) {
 // `maxBehind` is the share of lines allowed to have no bar for the modal session. ASX microcaps
 // frequently do not trade at all, so ~20–28% of the market has no bar every day; the guard has always
 // allowed 35% there. A universal 10% made Australia red every single morning.
-const PRICE_MARKETS = [
-  ['US prices', 'companies.json'],
-  ['Japan prices', 'japan.json'],
-  ['Korea prices', 'korea.json'],
-  ['Taiwan prices', 'taiwan.json'],
-  ['Hong Kong prices', 'hongkong.json'],
-  ['Australia prices', 'australia.json', 0.35],
-  ['India prices', 'india.json'],
-  ['Indonesia prices', 'indonesia.json'],
-  ['Brazil prices', 'brazil.json'],
-  ['South Africa prices', 'southafrica.json'],
-];
+const PRICE_MARKETS = POLICY.priceMarkets;
 const today = new Date(now).toISOString().slice(0, 10);
-for (const [label, file, maxBehind = 0.10] of PRICE_MARKETS) {
+for (const { label, file, maxBehindShare = 0.10 } of PRICE_MARKETS) {
   try {
     const d = JSON.parse(readFileSync(join(ROOT, 'data', file), 'utf8'));
     // A carried company was not fetched this run (the source omitted it), so it cannot count as a
@@ -101,7 +77,7 @@ for (const [label, file, maxBehind = 0.10] of PRICE_MARKETS) {
     // Holidays are not modelled, so a shut market can read one session old; a fresh build with that
     // one-session lag is still allowed. A lag plus a much newer build is not: the build should have
     // carried the missing session.
-    const ours = lag <= 1 && !staleGap && s.behindShare <= maxBehind;
+    const ours = lag <= 1 && !staleGap && s.behindShare <= maxBehindShare;
     const source = s.noCloseShare > 0.50;
     add(label, ours,
       `session ${s.session} · ${lag} session${lag === 1 ? '' : 's'} old · ${s.behind} missed (${(s.behindShare * 100).toFixed(1)}%)`
@@ -189,13 +165,13 @@ try {
   if (!paper) add('Commodity futures (live)', false, 'no paper date in the payload');
   else {
     const lag = (lastWeekday - Date.parse(paper)) / DAY;
-    add('Commodity futures (live)', lag <= 2, `latest paper ${paper} · ${lag.toFixed(0)}d behind the last weekday`);
+    add('Commodity futures (live)', lag <= POLICY.live.commodityFuturesMaxAgeDays, `latest paper ${paper} · ${lag.toFixed(0)}d behind the last weekday`);
   }
   // EIA daily spot is published 1–3 business days behind by design; a week is the real failure line.
   if (!physical) add('Commodity spot (live)', false, 'no physical date in the payload');
   else {
     const lag = (now - Date.parse(physical)) / DAY;
-    add('Commodity spot (live)', lag <= 8, `latest spot ${physical} · ${lag.toFixed(1)}d old (source lags 1–3d)`);
+    add('Commodity spot (live)', lag <= POLICY.live.commoditySpotMaxAgeDays, `latest spot ${physical} · ${lag.toFixed(1)}d old (source lags 1–3d)`);
   }
 } catch (e) {
   add('Commodity feeds (live)', true, `skipped — ${MARKET} unreachable (${e.message})`, 'skip');
@@ -235,7 +211,7 @@ try {
   const inv = await getJSON('/api/inventories');
   const p = (inv.items || []).map((x) => x.period).filter(Boolean).sort().pop();
   const lag = p ? (now - Date.parse(p)) / DAY : Infinity;
-  add('EIA inventories (live)', lag <= 12, `${p || 'none'} · ${Number.isFinite(lag) ? lag.toFixed(1) + 'd old' : 'no data'}`);
+  add('EIA inventories (live)', lag <= POLICY.live.inventoryMaxAgeDays, `${p || 'none'} · ${Number.isFinite(lag) ? lag.toFixed(1) + 'd old' : 'no data'}`);
 } catch (e) {
   add('EIA inventories (live)', true, 'skipped — inventories unreachable', 'skip');
 }

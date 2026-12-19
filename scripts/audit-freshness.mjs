@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const data = JSON.parse(readFileSync(join(ROOT, 'data', 'companies.json'), 'utf8'));
+const policy = JSON.parse(readFileSync(join(ROOT, 'config', 'freshness-policy.json'), 'utf8'));
+const auditPolicy = policy.companyAudit;
 const C = data.companies || [];
 const TODAY = Date.now();
 const DAY = 864e5;
@@ -23,11 +25,11 @@ const iso = (d) => (d ? String(d).slice(0, 10) : null);
 console.log(`FRESHNESS AUDIT · ${C.length} securities · data updated ${iso(data.updated)} (${age(data.updated)} days ago)`);
 console.log(`universe as of ${data.universe?.asOf} (${age(data.universe?.asOf)} days ago)\n`);
 
-if (age(data.updated) > 3) issues.push(`dataset is ${age(data.updated)} days old`);
-if (age(data.universe?.asOf) > 21) issues.push(`universe snapshot is ${age(data.universe?.asOf)} days old`);
+if (age(data.updated) > auditPolicy.maxDataAgeDays) issues.push(`dataset is ${age(data.updated)} days old`);
+if (age(data.universe?.asOf) > auditPolicy.maxUniverseAgeDays) issues.push(`universe snapshot is ${age(data.universe?.asOf)} days old`);
 
 // --- fiscal data age -------------------------------------------------------
-const stale = C.filter((c) => !c.noFilings && age(c.netIncomeEnd) > 540)
+const stale = C.filter((c) => !c.noFilings && age(c.netIncomeEnd) > auditPolicy.maxFilingAgeDays)
   .map((c) => `${c.ticker} FY${iso(c.netIncomeEnd)} (${age(c.netIncomeEnd)}d)`);
 if (stale.length) issues.push(`${stale.length} filings older than 18 months: ${stale.slice(0, 8).join(' ')}`);
 
@@ -39,7 +41,7 @@ const skew = [];
 for (const c of C) {
   if (!c.netIncomeEnd || !c.assetsEnd) continue;
   const d = Math.abs(Date.parse(c.assetsEnd) - Date.parse(c.netIncomeEnd)) / DAY;
-  if (d > 120) skew.push(`${c.ticker} income ${iso(c.netIncomeEnd)} vs assets ${iso(c.assetsEnd)}`);
+  if (d > auditPolicy.maxBalanceSheetSkewDays) skew.push(`${c.ticker} income ${iso(c.netIncomeEnd)} vs assets ${iso(c.assetsEnd)}`);
 }
 if (skew.length) issues.push(`${skew.length} mixed-period balance sheets: ${skew.slice(0, 6).join(' · ')}`);
 

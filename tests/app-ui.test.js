@@ -207,12 +207,19 @@ function loadApp() {
     setBriefBusy: (v) => { briefBusy = v; },
     setBriefPayload: (v) => { briefPayload = v; },
     getHomeIdeaState: () => ({ mode: screenMode, filters: { ...hmScr }, sort: hmScrSort, page: hmScrPage }),
+    refreshFailureText,
   };`;
   const ctx = makeContext();
   vm.createContext(ctx);
   vm.runInContext(source + exported, ctx, { filename: 'public/app.js' });
   return { ui: ctx.__ui, document: ctx.document, window: ctx.window };
 }
+
+test('a failed live refresh explains that the last good data remains visible', () => {
+  const { ui } = loadApp();
+  assert.equal(ui.refreshFailureText('4 min ago'), 'showing data from 4 min ago · refresh failed; retrying');
+  assert.equal(ui.refreshFailureText(null), 'refresh failed; retrying');
+});
 
 const SEGMENTS = [
   { id: 'crude', label: 'Crude oil', group: 'energy', components: [] },

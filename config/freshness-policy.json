@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "datasets": [
+    { "id": "us", "label": "US prices & fundamentals", "file": "companies.json", "maxAgeHours": 72, "calendar": "trading", "owner": "companies-daily" },
+    { "id": "japan", "label": "Japan", "file": "japan.json", "maxAgeHours": 72, "calendar": "trading", "owner": "japan-daily" },
+    { "id": "korea", "label": "Korea", "file": "korea.json", "maxAgeHours": 72, "calendar": "trading", "owner": "companies-daily" },
+    { "id": "taiwan", "label": "Taiwan", "file": "taiwan.json", "maxAgeHours": 84, "calendar": "trading", "owner": "taiwan-daily" },
+    { "id": "hongkong", "label": "Hong Kong", "file": "hongkong.json", "maxAgeHours": 84, "calendar": "trading", "owner": "hongkong-daily" },
+    { "id": "australia", "label": "Australia", "file": "australia.json", "maxAgeHours": 84, "calendar": "trading", "owner": "australia-daily" },
+    { "id": "india", "label": "India", "file": "india.json", "maxAgeHours": 84, "calendar": "trading", "owner": "india-daily" },
+    { "id": "indonesia", "label": "Indonesia", "file": "indonesia.json", "maxAgeHours": 84, "calendar": "trading", "owner": "indonesia-daily" },
+    { "id": "brazil", "label": "Brazil", "file": "brazil.json", "maxAgeHours": 84, "calendar": "trading", "owner": "brazil-daily" },
+    { "id": "southafrica", "label": "South Africa", "file": "southafrica.json", "maxAgeHours": 84, "calendar": "trading", "owner": "south-africa-daily" },
+    { "id": "filings", "label": "US filing tracker", "file": "filings-state.json", "maxAgeHours": 36, "calendar": "trading", "owner": "filings-watch" },
+    { "id": "calendar", "label": "Calendar events", "file": "events.json", "maxAgeHours": 72, "calendar": "trading", "owner": "macro-snapshot" },
+    { "id": "valuation", "label": "Valuation history", "file": "valuation.json", "maxAgeHours": 240, "calendar": "calendar", "owner": "companies-daily" }
+  ],
+  "priceMarkets": [
+    { "id": "us", "label": "US prices", "file": "companies.json", "maxBehindShare": 0.1 },
+    { "id": "japan", "label": "Japan prices", "file": "japan.json", "maxBehindShare": 0.1 },
+    { "id": "korea", "label": "Korea prices", "file": "korea.json", "maxBehindShare": 0.1 },
+    { "id": "taiwan", "label": "Taiwan prices", "file": "taiwan.json", "maxBehindShare": 0.1 },
+    { "id": "hongkong", "label": "Hong Kong prices", "file": "hongkong.json", "maxBehindShare": 0.1 },
+    { "id": "australia", "label": "Australia prices", "file": "australia.json", "maxBehindShare": 0.35 },
+    { "id": "india", "label": "India prices", "file": "india.json", "maxBehindShare": 0.1 },
+    { "id": "indonesia", "label": "Indonesia prices", "file": "indonesia.json", "maxBehindShare": 0.1 },
+    { "id": "brazil", "label": "Brazil prices", "file": "brazil.json", "maxBehindShare": 0.1 },
+    { "id": "southafrica", "label": "South Africa prices", "file": "southafrica.json", "maxBehindShare": 0.1 }
+  ],
+  "companyAudit": {
+    "maxDataAgeDays": 3,
+    "maxUniverseAgeDays": 21,
+    "maxFilingAgeDays": 540,
+    "maxBalanceSheetSkewDays": 120
+  },
+  "live": {
+    "commodityFuturesMaxAgeDays": 2,
+    "commoditySpotMaxAgeDays": 8,
+    "inventoryMaxAgeDays": 12
+  }
+}

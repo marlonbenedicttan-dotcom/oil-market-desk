@@ -108,6 +108,25 @@ function relAge(iso) {
   const h = Math.round(mins / 60);
   return h < 48 ? h + ' h ago' : Math.round(h / 24) + ' d ago';
 }
+const MARKET_REQUEST_MS = 45_000;
+function refreshFailureText(age) {
+  return age ? `showing data from ${age} · refresh failed; retrying` : 'refresh failed; retrying';
+}
+function markRefreshFailure() {
+  const age = relAge(data?.updated);
+  const text = refreshFailureText(age);
+  const upd = $('updated');
+  if (upd) {
+    upd.textContent = text;
+    upd.title = 'The last refresh failed; showing the last good market data and retrying.';
+  }
+  const dot = $('fresh');
+  if (dot) {
+    dot.className = 'fresh-dot stale';
+    dot.title = 'Market refresh failed; showing the last good data and retrying.';
+    dot.setAttribute('aria-label', dot.title);
+  }
+}
 function updateFreshness(iso) {
   const label = relAge(iso);
   const upd = $('updated'); if (upd) upd.textContent = label ? 'updated ' + label : 'price data —';
@@ -1848,8 +1867,8 @@ async function reloadHistory() {
 }
 async function loadMarket() {
   let d = null;
-  try { d = await getJSON('/api/market'); }
-  catch (e) { console.error('[market]', e.message); if (data && data.benchmarks && data.benchmarks.length) return; throw e; }   // keep the last good board; never blank it on a hiccup
+  try { d = await getJSON('/api/market', MARKET_REQUEST_MS); }
+  catch (e) { console.error('[market]', e.message); markRefreshFailure(); if (data && data.benchmarks && data.benchmarks.length) return; throw e; }   // keep the last good board; never blank it on a hiccup
   data = d;
   markReady('data');
   renderCards(data); buildMetricOptions(data); buildBpOptions();
