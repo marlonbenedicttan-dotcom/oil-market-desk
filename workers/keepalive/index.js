@@ -47,6 +47,24 @@ async function ping() {
   }
 }
 
+// EIA proxy. Render's egress receives an HTML 403 from api.eia.gov's Akamai edge while the key is
+// fine (/api/eia-check: blocked:true, code:null). Cloudflare reaches the same API from a different
+// network; the server sends its own key in the query (nothing is stored here) and only the read
+// routes the app uses are forwarded, GET only. /eia/v2/... -> https://api.eia.gov/v2/...
+const EIA_ORIGIN = 'https://api.eia.gov';
+const EIA_ROUTES = /^\/v2\/(petroleum|natural-gas)\/[a-z0-9/_-]+$/i;
+async function eiaProxy(url) {
+  const path = url.pathname.replace(/^\/eia/, '');
+  if (!EIA_ROUTES.test(path)) return new Response('not allowed', { status: 400 });
+  const r = await fetch(`${EIA_ORIGIN}${path}${url.search}`, {
+    method: 'GET',
+    headers: { 'User-Agent': 'Mozilla/5.0 (oil-basis)', Accept: 'application/json' },
+  });
+  const headers = new Headers(r.headers);
+  headers.set('cache-control', 'no-store');
+  return new Response(r.body, { status: r.status, headers });
+}
+
 export default {
   async scheduled(event, env, ctx) {
     if (!awake()) {
@@ -56,7 +74,9 @@ export default {
     ctx.waitUntil(ping());
   },
   // A manual request always pings: that is how you warm the desk outside the window.
-  async fetch() {
+  async fetch(request) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/eia/')) return eiaProxy(url);
     const state = awake()
       ? `wake window ${wakeFromHour()}:00–24:00 SGT (${windowHours()} h/day)`
       : `outside the window ${wakeFromHour()}:00–24:00 SGT (manual wake)`;

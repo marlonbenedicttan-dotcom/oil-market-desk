@@ -372,6 +372,27 @@ async function treasurySeries(fredId, years = 2) {
   });
 }
 
+// EIA transport. api.eia.gov's Akamai edge answers Render's requests with an HTML 403 even when the
+// key is valid (/api/eia-check: blocked:true, code:null), while the Cloudflare Worker reaches the same
+// API cleanly. Use the direct host when it answers with JSON (a real result or a real key error);
+// when the edge returns HTML, retry the same request through the Worker's /eia proxy. The key stays
+// in the query, is never stored in the Worker, and EIA_PROXY can be overridden from the environment.
+const EIA_DIRECT = 'https://api.eia.gov';
+const EIA_PROXY = (process.env.EIA_PROXY || 'https://watchtower-keepalive.marlonbenedicttan.workers.dev/eia').replace(/\/+$/, '');
+async function eiaGet(path, params) {
+  const qs = params.toString();
+  let direct = null, directErr = null;
+  try { direct = await fetch(`${EIA_DIRECT}${path}?${qs}`, { headers: UA }); } catch (e) { directErr = e; }
+  if (direct) {
+    const ct = direct.headers.get('content-type') || '';
+    if (direct.ok || /json/i.test(ct)) return direct;      // 200, or a JSON API_KEY_INVALID — don't proxy
+    console.error(`[eia] direct ${path} -> ${direct.status} (HTML) — trying the Worker proxy`);
+  } else {
+    console.error(`[eia] direct ${path} -> ${directErr.message} — trying the Worker proxy`);
+  }
+  return fetch(`${EIA_PROXY}${path}?${qs}`, { headers: UA });
+}
+
 // EIA v2 spot prices — needs a free EIA_API_KEY. Returns {} if the key is absent.
 async function eiaSeries(id, days = 220) {
   const key = process.env.EIA_API_KEY;
@@ -385,7 +406,7 @@ async function eiaSeries(id, days = 220) {
   p.append('sort[0][column]', 'period');
   p.append('sort[0][direction]', 'asc');
   p.set('length', '5000');
-  const res = await fetch(`https://api.eia.gov/v2/petroleum/pri/spt/data/?${p}`, { headers: UA });
+  const res = await eiaGet('/v2/petroleum/pri/spt/data/', p);
   if (!res.ok) {
     // EIA answers 403 for a missing, revoked or rate-limited key. This series only feeds the spot
     // price of a few refined products and spotSeries has a FRED mirror; throwing here escaped the
@@ -817,7 +838,7 @@ async function eiaStocks(id, weeks = 320) {
   p.set('start', new Date(Date.now() - weeks * 7 * 864e5).toISOString().slice(0, 10));
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
   try {
-    const res = await fetch(`https://api.eia.gov/v2/petroleum/stoc/wstk/data/?${p}`, { headers: UA });
+    const res = await eiaGet('/v2/petroleum/stoc/wstk/data/', p);
     if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status} — using FRED`); return fromFred(); }
     return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
   } catch (e) {
@@ -833,7 +854,7 @@ async function eiaWeekly(route, id, weeks = 320) {
   p.append('data[0]', 'value'); p.append('facets[series][]', id);
   p.set('start', new Date(Date.now() - weeks * 7 * 864e5).toISOString().slice(0, 10));
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
-  const res = await fetch(`https://api.eia.gov/v2/${route}/data/?${p}`, { headers: UA });
+  const res = await eiaGet(`/v2/${route}/data/`, p);
   if (!res.ok) { console.error(`[eia] ${id} -> ${res.status}`); return []; }
   return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
 }
@@ -6125,11 +6146,26 @@ const server = http.createServer(async (req, res) => {
       else {
         try {
           const p = new URLSearchParams({ api_key: key, frequency: 'weekly', 'data[0]': 'value', 'facets[series][]': 'WCRSTUS1', 'sort[0][column]': 'period', 'sort[0][direction]': 'desc', length: '1' });
-          const r = await fetch(`https://api.eia.gov/v2/petroleum/stoc/wstk/data/?${p}`, { headers: UA });
-          const text = await r.text();
-          let code = null, json = true;
-          try { code = JSON.parse(text)?.error?.code || null; } catch { json = false; }
-          eiaCheckCache = { at: t, body: { configured: true, status: r.status, code, json, blocked: !json } };
+          const path = '/v2/petroleum/stoc/wstk/data/';
+          const read = async (r) => {
+            const text = await r.text();
+            let code = null, json = true;
+            try { code = JSON.parse(text)?.error?.code || null; } catch { json = false; }
+            return { status: r.status, code, json, blocked: !json };
+          };
+          let via = 'direct', out;
+          try {
+            const d = await fetch(`https://api.eia.gov${path}?${p}`, { headers: UA });
+            out = await read(d);
+            if (!d.ok && out.blocked) {
+              via = 'proxy';
+              out = await read(await fetch(`${EIA_PROXY}${path}?${p}`, { headers: UA }));
+            }
+          } catch {
+            via = 'proxy';
+            out = await read(await fetch(`${EIA_PROXY}${path}?${p}`, { headers: UA }));
+          }
+          eiaCheckCache = { at: t, body: { configured: true, via, ...out } };
         } catch (e) {
           eiaCheckCache = { at: t, body: { configured: true, error: String(e.message || e) } };
         }
