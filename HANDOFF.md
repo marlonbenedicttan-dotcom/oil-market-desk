@@ -4580,21 +4580,21 @@ is the next lever), then bandwidth from real browsing (a page load is ~140 KB of
 **Rules for new work:** no new scheduled pings, no polling interval without a visibility check, no
 second free service, and never "keep it warm" around the clock.
 
-## EIA edge rejects the deployed key; the market board no longer blanks (2026-12-20)
+## EIA: a browser-like User-Agent was the whole outage (2026-12-20)
 
 - **Symptom**: `/api/market` returned `{"benchmarks":[]}`, `/api/brief` only `{"error":"eia … -> 403"}`, `/api/inventories` empty.
 - **Cause**: `eiaSeries` threw on EIA's 403 and the throw escaped `Promise.all` in `buildMarket`, so one dead
-  feed blanked the whole board. `eiaStocks` / `eiaWeekly` threw the same way.
-- **Fixed**: EIA helpers return empty on non-OK; `spotSeries` maps an EIA failure to the FRED mirror (FRED
-  was reachable again later — WTI 77.73, Brent 83.33, jet 2.712, propane 0.935, natgas 3.29 at the time of
-  writing). Weekly petroleum stocks have **no FRED mirror** (`WCESTUS1` 403, `WGTSTUS1` / Cushing 404), so
-  inventories stay empty until EIA answers.
-- **Why a new key is still the right ask**: `/api/eia-check` reports the deployed key is present, 40 chars,
-  alphanumeric; `api.eia.gov` answers Render **and** Cloudflare with an **HTML** 403 for that key, in the URL
-  and as `X-Api-Key`, while missing/bogus keys get JSON `API_KEY_MISSING` / `API_KEY_INVALID`. That is the
-  edge blocking the specific key, not the API being down. `www.eia.gov/opendata/register.php` itself 403s
-  from this machine and Cloudflare (Akamai), so registration has to be done in a normal browser.
-- **Proxy in place for later**: `workers/keepalive/index.js` has `/eia/v2/...` (GET only, petroleum and
-  natural-gas routes, forwards `X-Api-Key`, stores no key) and `server.js` `eiaGet()` retries through it when
-  the direct host returns HTML. If a fresh key works from Render, direct is used; if the edge still blocks
-  Render, the Worker carries it. `/api/eia-check`, `?mode=header`, `?fred=<id>` are the diagnostics.
+  feed blanked the whole board. The 403 itself was **not the key**: api.eia.gov's edge answers a
+  browser-like or empty `User-Agent` (`Mozilla/5.0 (oil-basis)`, the shared `UA` used for Yahoo/FRED) with an
+  HTML Access Denied on a valid key. A descriptive agent (`oil-market-desk/1.0 (github…)`) returns 200 with
+  the same key, from Render, Cloudflare and a laptop alike. Every "blocked key" reading before this was that
+  UA: missing/bogus keys always answered JSON, which is what made the key look singled out.
+- **Fixed**: EIA calls use `EIA_UA` (descriptive); the EIA helpers return empty instead of throwing, so a dead
+  feed can never blank the board again; `spotSeries` falls back to FRED.
+- **Snapshot as a backstop**: `scripts/fetch-eia-weekly.mjs` → `data/eia-weekly.json` (five weekly stocks
+  series + natural gas storage, ~6y each) runs in `.github/workflows/eia-weekly.yml` daily (secret
+  `EIA_API_KEY`), and the server reads it whenever the live call is empty. The script paces requests 8 s
+  apart and retries an HTML block; it never writes an empty file.
+- **Diagnostics kept**: `/api/eia-check` (status, EIA error code, JSON-vs-HTML, key shape, snapshot coverage)
+  and `?fred=<id>` to probe FRED from the deployed host. The Worker `/eia` proxy was removed — unnecessary once
+  the UA was right.

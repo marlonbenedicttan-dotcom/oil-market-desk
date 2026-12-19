@@ -377,13 +377,16 @@ async function treasurySeries(fredId, years = 2) {
   });
 }
 
-// EIA transport. api.eia.gov's edge blocks requests from datacenter IPs (Render, Cloudflare) when the
-// key is valid — an HTML Access Denied, not a JSON key error — while a residential line and GitHub
-// Actions reach it fine. So live EIA is best-effort here; the weekly stocks and gas storage come from
-// data/eia-weekly.json, refreshed by the eia-weekly workflow (see EIA_SNAPSHOT below).
+// EIA transport. api.eia.gov's edge blocks a browser-like or empty User-Agent on valid-key requests
+// (an HTML Access Denied, not a JSON key error); a descriptive agent works. Requests here use EIA_UA,
+// and the weekly stocks/gas are also snapshotted into data/eia-weekly.json by the eia-weekly workflow
+// as a fallback (see EIA_SNAPSHOT below).
 const EIA_DIRECT = 'https://api.eia.gov';
+// EIA's edge blocks a browser-like (or empty) User-Agent on valid-key requests with an HTML 403 —
+// "Mozilla/5.0 (oil-basis)" was the whole outage on 20 Dec 2026. A descriptive agent returns 200.
+const EIA_UA = { 'User-Agent': 'oil-market-desk/1.0 (github.com/marlonbenedicttan-dotcom/oil-market-desk)' };
 async function eiaGet(path, params) {
-  return fetch(`${EIA_DIRECT}${path}?${params.toString()}`, { headers: UA });
+  return fetch(`${EIA_DIRECT}${path}?${params.toString()}`, { headers: EIA_UA });
 }
 
 // EIA v2 spot prices — needs a free EIA_API_KEY. Returns {} if the key is absent.
@@ -6166,7 +6169,7 @@ const server = http.createServer(async (req, res) => {
             try { code = JSON.parse(text)?.error?.code || null; } catch { json = false; }
             return { status: r.status, code, json, blocked: !json };
           };
-          const out = await read(await fetch(`https://api.eia.gov${path}?${p}`, { headers: UA }));
+          const out = await read(await fetch(`https://api.eia.gov${path}?${p}`, { headers: EIA_UA }));
           eiaCheckCache = { at: t, body: { configured: true, via: 'direct', ...out, key: { len: key.length, alnum: /^[A-Za-z0-9]+$/.test(key), nonAlnum: [...new Set(key.replace(/[A-Za-z0-9]/g, ''))].join('') }, snapshot: EIA_SNAPSHOT ? { updated: EIA_SNAPSHOT.updated, stocks: Object.fromEntries(Object.entries(EIA_SNAPSHOT.stocks || {}).map(([k, v]) => [k, (v || []).length])), gas: (EIA_SNAPSHOT.gas || []).length } : null } };
         } catch (e) {
           eiaCheckCache = { at: t, body: { configured: true, error: String(e.message || e) } };

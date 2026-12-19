@@ -47,7 +47,7 @@ async function series(route, id) {
   let lastErr = null;
   for (const wait of waits) {
     if (wait) { console.warn(`${id}: retrying in ${wait / 1000}s`); await sleep(wait); }
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (oil-basis)', Accept: 'application/json' } });
+    const res = await fetch(url, { headers: { 'User-Agent': 'oil-market-desk/1.0 (github.com/marlonbenedicttan-dotcom/oil-market-desk)', Accept: 'application/json' } });
     const text = await res.text();
     let j = null;
     try { j = JSON.parse(text); } catch { /* HTML block page */ }
