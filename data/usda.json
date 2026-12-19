@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T19:47:11.228Z",
+ "updated": "2026-12-19T10:06:40.062Z",
  "source": "USDA PSD (FAS) — US balance",
  "metric": "stocks-to-use = ending stocks / (domestic consumption + exports), by market year",
  "commodities": {
@@ -651,14 +651,10 @@
   "butter": {
    "code": "0230000",
    "label": "Butter",
-   "marketYear": 2026,
-   "yearLabel": "2026/27",
-   "stocksToUse": 0.0671,
+   "marketYear": 2027,
+   "yearLabel": "2027/28",
+   "stocksToUse": 0.098,
    "history": [
-    {
-     "year": 1997,
-     "stocksToUse": 0.0191
-    },
     {
      "year": 1998,
      "stocksToUse": 0.0215
@@ -741,11 +737,11 @@
     },
     {
      "year": 2018,
-     "stocksToUse": 0.0851
+     "stocksToUse": 0.0855
     },
     {
      "year": 2019,
-     "stocksToUse": 0.0889
+     "stocksToUse": 0.089
     },
     {
      "year": 2020,
@@ -769,25 +765,25 @@
     },
     {
      "year": 2025,
-     "stocksToUse": 0.0735
+     "stocksToUse": 0.0734
     },
     {
      "year": 2026,
-     "stocksToUse": 0.0671
+     "stocksToUse": 0.0977
+    },
+    {
+     "year": 2027,
+     "stocksToUse": 0.098
     }
    ]
   },
   "cheese": {
    "code": "0240000",
    "label": "Cheese",
-   "marketYear": 2026,
-   "yearLabel": "2026/27",
-   "stocksToUse": 0.0893,
+   "marketYear": 2027,
+   "yearLabel": "2027/28",
+   "stocksToUse": 0.0983,
    "history": [
-    {
-     "year": 1997,
-     "stocksToUse": 0.0628
-    },
     {
      "year": 1998,
      "stocksToUse": 0.0664
@@ -894,7 +890,7 @@
     },
     {
      "year": 2024,
-     "stocksToUse": 0.0922
+     "stocksToUse": 0.0923
     },
     {
      "year": 2025,
@@ -902,21 +898,21 @@
     },
     {
      "year": 2026,
-     "stocksToUse": 0.0893
+     "stocksToUse": 0.0972
+    },
+    {
+     "year": 2027,
+     "stocksToUse": 0.0983
     }
    ]
   },
   "nfdm": {
    "code": "0224200",
    "label": "Nonfat dry milk",
-   "marketYear": 2026,
-   "yearLabel": "2026/27",
-   "stocksToUse": 0.0858,
+   "marketYear": 2027,
+   "yearLabel": "2027/28",
+   "stocksToUse": 0.0916,
    "history": [
-    {
-     "year": 1997,
-     "stocksToUse": 0.1069
-    },
     {
      "year": 1998,
      "stocksToUse": 0.1381
@@ -1011,7 +1007,7 @@
     },
     {
      "year": 2021,
-     "stocksToUse": 0.0923
+     "stocksToUse": 0.0924
     },
     {
      "year": 2022,
@@ -1023,15 +1019,19 @@
     },
     {
      "year": 2024,
-     "stocksToUse": 0.0923
+     "stocksToUse": 0.0781
     },
     {
      "year": 2025,
-     "stocksToUse": 0.1005
+     "stocksToUse": 0.1021
     },
     {
      "year": 2026,
-     "stocksToUse": 0.0858
+     "stocksToUse": 0.0906
+    },
+    {
+     "year": 2027,
+     "stocksToUse": 0.0916
     }
    ]
   },
