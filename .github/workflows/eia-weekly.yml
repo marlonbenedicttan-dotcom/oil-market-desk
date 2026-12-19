@@ -1,0 +1,46 @@
+name: eia-weekly
+
+# EIA's API answers datacenter IPs (Render, Cloudflare) with an HTML 403 for a valid key, while GitHub
+# runners (and residential lines) get JSON 200. This refreshes the committed snapshot that the Render
+# server falls back to for the weekly petroleum stocks and natural gas storage — the same pattern the
+# macro and USDA snapshots already use. One fetch a day; the script commits only when a number moves.
+on:
+  schedule:
+    - cron: '10 16 * * *'   # 00:10 SGT, after the Wednesday EIA release and as a daily catch-up
+  workflow_dispatch: {}
+
+concurrency:
+  group: eia-weekly
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Fetch EIA weekly stocks and gas storage
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+        run: node scripts/fetch-eia-weekly.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/eia-weekly.json
+          if git diff --staged --quiet; then echo 'no change'; exit 0; fi
+          git commit -m "chore: EIA weekly stocks snapshot ($(date -u +%F))"
+          pushed=0
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash -X theirs origin main && git push origin HEAD:main; then pushed=1; break; fi
+            echo "push rejected (attempt $i) — retrying"; sleep $((i * 5))
+          done
+          [ "$pushed" = "1" ] || { echo 'could not push after 5 attempts'; exit 1; }

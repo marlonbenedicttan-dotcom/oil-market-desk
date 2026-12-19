@@ -1,0 +1,81 @@
+// Fetch the EIA weekly petroleum stocks and natural gas storage into data/eia-weekly.json.
+//
+// Why this is not fetched by the Render server: api.eia.gov blocks datacenter egress (Render and
+// Cloudflare both get an HTML 403 for a valid key) while GitHub Actions and a residential line get
+// JSON 200. So the eia-weekly workflow runs this on a GitHub runner and commits the snapshot; the
+// server reads it whenever its own live EIA call comes back empty.
+//
+//   EIA_API_KEY=... node scripts/fetch-eia-weekly.mjs
+//
+// Writes only when the numbers changed (a quiet week produces no commit). The file carries no key.
+
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const OUT = join(ROOT, 'data', 'eia-weekly.json');
+const KEY = (process.env.EIA_API_KEY || '').trim();
+if (!KEY) { console.error('EIA_API_KEY is not set'); process.exit(2); }
+
+// Same keys and series as INV_SERIES in server.js; the server falls back to them by key.
+const STOCKS = {
+  crude: 'WCESTUS1',
+  cushing: 'W_EPC0_SAX_YCUOK_MBBL',
+  gasoline: 'WGTSTUS1',
+  distillate: 'WDISTUS1',
+  spr: 'WCSSTUS1',
+};
+const GAS = 'NW2_EPG0_SWO_R48_BCF';
+const WEEKS = 320;
+const start = new Date(Date.now() - WEEKS * 7 * 864e5).toISOString().slice(0, 10);
+
+async function series(route, id) {
+  const p = new URLSearchParams({ api_key: KEY, frequency: 'weekly', start });
+  p.append('data[0]', 'value');
+  p.append('facets[series][]', id);
+  p.append('sort[0][column]', 'period');
+  p.append('sort[0][direction]', 'asc');
+  p.set('length', '1000');
+  const res = await fetch(`https://api.eia.gov/v2/${route}/data/?${p}`, { headers: { 'User-Agent': 'Mozilla/5.0 (oil-basis)' } });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${id} -> HTTP ${res.status} ${text.slice(0, 120)}`);
+  const j = JSON.parse(text);
+  return (j.response?.data || [])
+    .map((r) => ({ period: r.period, value: parseFloat(r.value) }))
+    .filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.period || '') && Number.isFinite(r.value));
+}
+
+const stocks = {};
+for (const [k, id] of Object.entries(STOCKS)) {
+  try {
+    stocks[k] = await series('petroleum/stoc/wstk', id);
+    console.log(`${k.padEnd(11)} ${String(stocks[k].length).padStart(4)} weeks · last ${stocks[k].at(-1)?.period} = ${stocks[k].at(-1)?.value}`);
+  } catch (e) {
+    console.warn(`${k}: ${e.message} — keeping the previous series if any`);
+  }
+}
+let gas = [];
+try {
+  gas = await series('natural-gas/stor/wkly', GAS);
+  console.log(`gas         ${String(gas.length).padStart(4)} weeks · last ${gas.at(-1)?.period} = ${gas.at(-1)?.value}`);
+} catch (e) {
+  console.warn(`gas: ${e.message} — keeping the previous series`);
+}
+
+// Keep prior values for any series that failed this run; write only when the numbers changed.
+let prev = null;
+try { prev = JSON.parse(readFileSync(OUT, 'utf8')); } catch { /* first run */ }
+for (const k of Object.keys(STOCKS)) {
+  if ((!stocks[k] || !stocks[k].length) && prev?.stocks?.[k]) stocks[k] = prev.stocks[k];
+}
+if (!gas.length && Array.isArray(prev?.gas)) gas = prev.gas;
+
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+if (prev && same(prev.stocks, stocks) && same(prev.gas, gas)) {
+  console.log('unchanged — no write');
+  process.exit(0);
+}
+const out = { updated: new Date().toISOString(), source: 'EIA v2', stocks, gas };
+writeFileSync(OUT, JSON.stringify(out) + '\n');
+console.log(`wrote data/eia-weekly.json (${Object.values(stocks).reduce((n, a) => n + a.length, 0)} stock points, ${gas.length} gas points)`);

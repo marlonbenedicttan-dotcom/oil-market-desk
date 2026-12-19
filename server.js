@@ -30,6 +30,10 @@ let eiaCheckCache = null;      // /api/eia-check result, refreshed at most once 
 // startup — it only changes on a commit, which redeploys us. Absent -> per-source fallback.
 const MACRO_SNAPSHOT = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'macro.json'), 'utf8')); } catch { return null; } })();
 const USDA_SNAPSHOT = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'usda.json'), 'utf8')); } catch { return null; } })();
+// EIA weekly petroleum stocks and natural gas storage, fetched by the eia-weekly workflow (GitHub
+// Actions reaches EIA; Render's egress gets an HTML 403 for a valid key). Used whenever the live
+// EIA call comes back empty.
+const EIA_SNAPSHOT = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'eia-weekly.json'), 'utf8')); } catch { return null; } })();
 // Per-company freshness ledger, written by the scheduled ledger job. Absent until the first run.
 const REFRESH_LEDGER = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'data', 'refresh-ledger.json'), 'utf8')); } catch { return null; } })();
 
@@ -373,25 +377,13 @@ async function treasurySeries(fredId, years = 2) {
   });
 }
 
-// EIA transport. api.eia.gov's Akamai edge answers Render's requests with an HTML 403 even when the
-// key is valid (/api/eia-check: blocked:true, code:null), while the Cloudflare Worker reaches the same
-// API cleanly. Use the direct host when it answers with JSON (a real result or a real key error);
-// when the edge returns HTML, retry the same request through the Worker's /eia proxy. The key stays
-// in the query, is never stored in the Worker, and EIA_PROXY can be overridden from the environment.
+// EIA transport. api.eia.gov's edge blocks requests from datacenter IPs (Render, Cloudflare) when the
+// key is valid — an HTML Access Denied, not a JSON key error — while a residential line and GitHub
+// Actions reach it fine. So live EIA is best-effort here; the weekly stocks and gas storage come from
+// data/eia-weekly.json, refreshed by the eia-weekly workflow (see EIA_SNAPSHOT below).
 const EIA_DIRECT = 'https://api.eia.gov';
-const EIA_PROXY = (process.env.EIA_PROXY || 'https://watchtower-keepalive.marlonbenedicttan.workers.dev/eia').replace(/\/+$/, '');
 async function eiaGet(path, params) {
-  const qs = params.toString();
-  let direct = null, directErr = null;
-  try { direct = await fetch(`${EIA_DIRECT}${path}?${qs}`, { headers: UA }); } catch (e) { directErr = e; }
-  if (direct) {
-    const ct = direct.headers.get('content-type') || '';
-    if (direct.ok || /json/i.test(ct)) return direct;      // 200, or a JSON API_KEY_INVALID — don't proxy
-    console.error(`[eia] direct ${path} -> ${direct.status} (HTML) — trying the Worker proxy`);
-  } else {
-    console.error(`[eia] direct ${path} -> ${directErr.message} — trying the Worker proxy`);
-  }
-  return fetch(`${EIA_PROXY}${path}?${qs}`, { headers: UA });
+  return fetch(`${EIA_DIRECT}${path}?${params.toString()}`, { headers: UA });
 }
 
 // EIA v2 spot prices — needs a free EIA_API_KEY. Returns {} if the key is absent.
@@ -874,7 +866,12 @@ async function eiaWeekly(route, id, weeks = 320) {
 }
 async function getInventories() {
   return cached('inventories', 6 * 3600e3, async () => {
-    const results = await Promise.all(Object.entries(INV_SERIES).map(async ([k, s]) => [k, await eiaStocks(s.id)]));
+    const results = await Promise.all(Object.entries(INV_SERIES).map(async ([k, s]) => {
+      let arr = [];
+      try { arr = await eiaStocks(s.id); } catch { arr = []; }
+      if (!arr.length && EIA_SNAPSHOT && EIA_SNAPSHOT.stocks) arr = EIA_SNAPSHOT.stocks[k] || [];
+      return [k, arr];
+    }));
     const items = [];
     for (const [k, arr] of results) {
       if (arr.length < 10) continue;
@@ -904,7 +901,9 @@ async function getInventories() {
     }
     let gas = null;
     try {
-      const garr = await eiaWeekly('natural-gas/stor/wkly', 'NW2_EPG0_SWO_R48_BCF');
+      let garr = [];
+      try { garr = await eiaWeekly('natural-gas/stor/wkly', 'NW2_EPG0_SWO_R48_BCF'); } catch { garr = []; }
+      if (!garr.length && EIA_SNAPSHOT && Array.isArray(EIA_SNAPSHOT.gas)) garr = EIA_SNAPSHOT.gas;
       if (garr.length > 5) {
         const last = garr[garr.length - 1], prev = garr[garr.length - 2];
         const wows = []; for (let i = 1; i < garr.length; i++) wows.push({ period: garr[i].period, wow: garr[i].value - garr[i - 1].value });
@@ -6153,20 +6152,6 @@ const server = http.createServer(async (req, res) => {
         return res.end(JSON.stringify({ fred: fredId, error: String(e.message || e) }));
       }
     }
-    // ?mode=header tests the key as an X-Api-Key header through the Worker (no key in the URL).
-    if (String(url.searchParams.get('mode') || '') === 'header') {
-      const key = (process.env.EIA_API_KEY || '').trim();
-      const send = (obj) => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
-      if (!key) return send({ configured: false });
-      const p = new URLSearchParams({ frequency: 'weekly', 'data[0]': 'value', 'facets[series][]': 'WCRSTUS1', 'sort[0][column]': 'period', 'sort[0][direction]': 'desc', length: '1' });
-      try {
-        const r = await fetch(`${EIA_PROXY}/v2/petroleum/stoc/wstk/data/?${p}`, { headers: { ...UA, 'X-Api-Key': key } });
-        const text = await r.text();
-        let code = null, json = true;
-        try { code = JSON.parse(text)?.error?.code || null; } catch { json = false; }
-        return send({ configured: true, mode: 'proxy-header', status: r.status, code, json, blocked: !json });
-      } catch (e) { return send({ configured: true, mode: 'proxy-header', error: String(e.message || e) }); }
-    }
     const t = Date.now();
     if (!eiaCheckCache || t - eiaCheckCache.at > 60e3) {
       const key = (process.env.EIA_API_KEY || '').trim();
@@ -6181,19 +6166,8 @@ const server = http.createServer(async (req, res) => {
             try { code = JSON.parse(text)?.error?.code || null; } catch { json = false; }
             return { status: r.status, code, json, blocked: !json };
           };
-          let via = 'direct', out;
-          try {
-            const d = await fetch(`https://api.eia.gov${path}?${p}`, { headers: UA });
-            out = await read(d);
-            if (!d.ok && out.blocked) {
-              via = 'proxy';
-              out = await read(await fetch(`${EIA_PROXY}${path}?${p}`, { headers: UA }));
-            }
-          } catch {
-            via = 'proxy';
-            out = await read(await fetch(`${EIA_PROXY}${path}?${p}`, { headers: UA }));
-          }
-          eiaCheckCache = { at: t, body: { configured: true, via, ...out, key: { len: key.length, alnum: /^[A-Za-z0-9]+$/.test(key), nonAlnum: [...new Set(key.replace(/[A-Za-z0-9]/g, ''))].join('') } } };
+          const out = await read(await fetch(`https://api.eia.gov${path}?${p}`, { headers: UA }));
+          eiaCheckCache = { at: t, body: { configured: true, via: 'direct', ...out, key: { len: key.length, alnum: /^[A-Za-z0-9]+$/.test(key), nonAlnum: [...new Set(key.replace(/[A-Za-z0-9]/g, ''))].join('') }, snapshot: EIA_SNAPSHOT ? { updated: EIA_SNAPSHOT.updated, stocks: Object.fromEntries(Object.entries(EIA_SNAPSHOT.stocks || {}).map(([k, v]) => [k, (v || []).length])), gas: (EIA_SNAPSHOT.gas || []).length } : null } };
         } catch (e) {
           eiaCheckCache = { at: t, body: { configured: true, error: String(e.message || e) } };
         }

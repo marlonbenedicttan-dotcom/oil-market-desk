@@ -53,13 +53,20 @@ async function ping() {
 // routes the app uses are forwarded, GET only. /eia/v2/... -> https://api.eia.gov/v2/...
 const EIA_ORIGIN = 'https://api.eia.gov';
 const EIA_ROUTES = /^\/v2\/(petroleum|natural-gas)\/[a-z0-9/_-]+$/i;
-async function eiaProxy(url, request) {
+async function eiaProxy(url, request, env) {
   const path = url.pathname.replace(/^\/eia/, '');
   if (!EIA_ROUTES.test(path)) return new Response('not allowed', { status: 400 });
   const reqHeaders = { 'User-Agent': 'Mozilla/5.0 (oil-basis)', Accept: 'application/json' };
-  const apiKey = request.headers.get('X-Api-Key');
-  if (apiKey) reqHeaders['X-Api-Key'] = apiKey;
-  const r = await fetch(`${EIA_ORIGIN}${path}${url.search}`, { method: 'GET', headers: reqHeaders });
+  const up = new URL(`${EIA_ORIGIN}${path}${url.search}`);
+  const secret = (env && env.EIA_API_KEY) || '';
+  if (secret) {
+    up.searchParams.delete('api_key');
+    reqHeaders['X-Api-Key'] = secret;
+  } else {
+    const apiKey = request.headers.get('X-Api-Key') || up.searchParams.get('api_key');
+    if (apiKey) { up.searchParams.delete('api_key'); reqHeaders['X-Api-Key'] = apiKey; }
+  }
+  const r = await fetch(up.toString(), { method: 'GET', headers: reqHeaders });
   const headers = new Headers(r.headers);
   headers.set('cache-control', 'no-store');
   return new Response(r.body, { status: r.status, headers });
@@ -74,9 +81,9 @@ export default {
     ctx.waitUntil(ping());
   },
   // A manual request always pings: that is how you warm the desk outside the window.
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/eia/')) return eiaProxy(url, request);
+    if (url.pathname.startsWith('/eia/')) return eiaProxy(url, request, env);
     const state = awake()
       ? `wake window ${wakeFromHour()}:00–24:00 SGT (${windowHours()} h/day)`
       : `outside the window ${wakeFromHour()}:00–24:00 SGT (manual wake)`;
