@@ -802,16 +802,28 @@ const INV_SERIES = {
   spr: { id: 'WCSSTUS1', label: 'SPR' },
 };
 async function eiaStocks(id, weeks = 320) {
+  // FRED mirrors the EIA weekly petroleum stocks under the same series IDs (WCESTUS1, WGTSTUS1 …).
+  // EIA's Akamai edge has been serving Render an HTML 403 (20 Dec 2026: /api/eia-check says
+  // blocked:true, not API_KEY_INVALID); the stocks panel must not go blank when that happens.
+  const fromFred = async () => {
+    const s = await fredSeries(id, weeks * 7, { quiet: true });
+    return Object.entries(s).sort((a, b) => a[0].localeCompare(b[0])).map(([period, value]) => ({ period, value }));
+  };
   const key = process.env.EIA_API_KEY;
-  if (!key) return [];
+  if (!key) return fromFred();
   const p = new URLSearchParams();
   p.set('api_key', key); p.set('frequency', 'weekly');
   p.append('data[0]', 'value'); p.append('facets[series][]', id);
   p.set('start', new Date(Date.now() - weeks * 7 * 864e5).toISOString().slice(0, 10));
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
-  const res = await fetch(`https://api.eia.gov/v2/petroleum/stoc/wstk/data/?${p}`, { headers: UA });
-  if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status}`); return []; }
-  return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
+  try {
+    const res = await fetch(`https://api.eia.gov/v2/petroleum/stoc/wstk/data/?${p}`, { headers: UA });
+    if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status} — using FRED`); return fromFred(); }
+    return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
+  } catch (e) {
+    console.error(`[eia stocks] ${id} -> ${e.message} — using FRED`);
+    return fromFred();
+  }
 }
 async function eiaWeekly(route, id, weeks = 320) {
   const key = process.env.EIA_API_KEY;
