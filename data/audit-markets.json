@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-19T01:46:13.613Z",
+ "checked": "2026-12-19T15:55:47.370Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 29,
+     "count": 11,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 29,
+   "warn": 11,
    "examples": {
     "market cap vs price × shares": [
-     "MU (-8.4%)",
-     "INTC (-8.3%)",
-     "CRM (8.7%)",
-     "CBRE (10.1%)",
-     "PBF (9.7%)",
-     "KMX (8.4%)",
-     "AGCO (9.2%)",
-     "OVV (8.2%)"
+     "CRM (8.4%)",
+     "CBRE (9.7%)",
+     "ABG (-8.4%)",
+     "OVV (8.1%)",
+     "PATH (8.6%)",
+     "COLL (8.0%)",
+     "ADC (8.4%)",
+     "LSCC (-8.4%)"
     ]
    },
    "coverage": {
@@ -184,12 +184,6 @@
     {
      "check": "market cap vs Naver",
      "severity": "warn",
-     "count": 1,
-     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
-    },
-    {
-     "check": "market cap vs Naver",
-     "severity": "warn",
      "count": 0,
      "detail": "A split or a stale print since the cap was read"
     },
@@ -237,11 +231,8 @@
     }
    ],
    "fail": 0,
-   "warn": 234,
+   "warn": 233,
    "examples": {
-    "market cap vs Naver": [
-     "—"
-    ],
     "share count differs from the filing": [
      "207940 (filing 46,239,518 → listed 48,560,970)",
      "032830 (filing 179,574,779 → listed 200,000,000)",
@@ -261,10 +252,10 @@
     "peFY": 92,
     "pb": 725,
     "roe": 723,
-    "naverMatched": 0
+    "naverMatched": 729
    }
   }
  },
  "failures": 0,
- "warnings": 291
+ "warnings": 272
 }
