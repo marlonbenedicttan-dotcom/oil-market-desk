@@ -44,6 +44,14 @@ test('a cached API refresh is kept alive until the copy is written', () => {
   assert.match(branch, /caches\.open\(CACHE\)\.then\(\(c\) => c\.put/);
 });
 
+test('a cached panel shows the live copy when the server answers, the cached copy only after the grace window', () => {
+  const grace = /const SWR_GRACE_MS = (\d+);/.exec(SW);
+  assert.ok(grace, 'the worker declares a grace window');
+  assert.ok(Number(grace[1]) > 0 && Number(grace[1]) <= 1500, `the grace window must stay short, got ${grace[1]} ms`);
+  assert.match(SW, /setTimeout\(\(\) => settle\(hit\), SWR_GRACE_MS\)/, 'the cached copy is the timeout fallback');
+  assert.match(SW, /network\.then\(\(res\) => settle\(res && res\.ok \? res : hit\)\)/, 'a quickly answered network refresh wins over the cached copy');
+});
+
 test('the service-worker cache is versioned so a fixed worker replaces the broken one', () => {
   const m = /const CACHE = '([^']+)'/.exec(SW);
   assert.ok(m, 'CACHE is declared');

@@ -2,7 +2,7 @@
 // from cache and never revalidated; the shell itself stays network-first so a new deploy always shows.
 // A few read-only, slow-moving API snapshots are cached stale-while-revalidate so a repeat visit paints
 // immediately. The live price board is NOT among them: freshness beats the few milliseconds it saves.
-const CACHE = 'oil-desk-v17';
+const CACHE = 'oil-desk-v18';
 // Only the document shell is precached. app.js and style.css used to sit here at their UNVERSIONED
 // URLs, so install downloaded a second copy of both (~240 KB brotli) that the page never asked for —
 // it loads app.js?v=<hash> and style.css?v=<hash>, which are immutable and cached on first use below.
@@ -21,6 +21,10 @@ const API_SWR = new Set(['/api/home', '/api/markets', '/api/regime', '/api/marke
   // daily history (deltas + sparklines). Each revalidates in the background, so the copy is never
   // the one they are left with.
   '/api/calendar', '/api/brief', '/api/history']);
+// How long a cached panel may paint before the live response replaces it. On a responsive server the
+// network wins (the 10-minute auto-refresh shows fresh data on that same cycle, not one cycle late);
+// on a cold start the cached copy paints within this grace window and the live copy lands behind it.
+const SWR_GRACE_MS = 900;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => {}));
@@ -44,8 +48,15 @@ self.addEventListener('fetch', (e) => {
       if (!res || !res.ok) return;
       return caches.open(CACHE).then((c) => c.put(e.request, res.clone())).catch(() => {});
     }).catch(() => {}));
-    e.respondWith(caches.match(e.request).then((hit) => hit
-      || network.then((res) => res || new Response('{}', { status: 503, headers: { 'content-type': 'application/json' } }))));
+    e.respondWith(caches.match(e.request).then((hit) => {
+      if (!hit) return network.then((res) => res || new Response('{}', { status: 503, headers: { 'content-type': 'application/json' } }));
+      return new Promise((resolve) => {
+        let done = false;
+        const settle = (res) => { if (done) return; done = true; clearTimeout(timer); resolve(res); };
+        const timer = setTimeout(() => settle(hit), SWR_GRACE_MS);
+        network.then((res) => settle(res && res.ok ? res : hit));
+      });
+    }));
     return;
   }
   // ?v= promises the bytes never change, so a repeat visit can skip the network entirely.
