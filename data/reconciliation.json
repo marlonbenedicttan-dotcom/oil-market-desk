@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-18T15:12:46.625Z",
+ "generated": "2026-12-19T00:37:59.457Z",
  "summary": {
-  "usable": 1419,
-  "match": 98,
-  "close": 708,
-  "diverge": 562,
+  "usable": 1418,
+  "match": 97,
+  "close": 707,
+  "diverge": 563,
   "diverge-immaterial": 31,
   "definition": 20,
-  "period-mismatch": 69,
+  "period-mismatch": 70,
   "no-nasdaq-data": 18
  },
  "companies": [
@@ -7339,8 +7339,8 @@
    "our": {
     "revenue": 20338555000,
     "netIncome": 2572777000,
-    "assets": 21630510000,
-    "equity": -2502470000,
+    "assets": 21549644000,
+    "equity": -2928490000,
     "marketCap": 47901667590,
     "price": 2962.94,
     "shares": 16567821
@@ -7354,17 +7354,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0,
-    "equity": 0
+    "assets": 0.0037385156429506285,
+    "equity": 0.14547428879729826
    },
    "abs": {
     "revenue": 20338555000,
     "netIncome": 2572777000,
-    "assets": 0,
-    "equity": 0
+    "assets": 80866000,
+    "equity": 426020000
    },
-   "worst": 0,
-   "status": "match"
+   "worst": 0.14547428879729826,
+   "status": "diverge"
   },
   {
    "ticker": "CVNA",
@@ -12829,12 +12829,12 @@
    "ticker": "TOL",
    "sector": "Consumer",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 10966723000,
-    "netIncome": 1346486000,
-    "assets": 14685796000,
-    "equity": 8530770000,
+    "netIncome": 1133044000,
+    "assets": 14430813000,
+    "equity": 8616258000,
     "marketCap": 11960680600,
     "price": 129.96,
     "shares": 95003000
@@ -12847,18 +12847,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.011298672540460183,
-    "equity": 0.030490448107263472
+    "netIncome": 0.1585178011505504,
+    "assets": 0.006133183322766202,
+    "equity": 0.040109639242464655
    },
    "abs": {
     "revenue": 10966723000,
-    "netIncome": 1346486000,
-    "assets": 165930000,
-    "equity": 260107000
+    "netIncome": 1133044000,
+    "assets": 89053000,
+    "equity": 345595000
    },
-   "worst": 0.030490448107263472,
-   "status": "close"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "IFF",
@@ -29824,7 +29824,7 @@
     "revenue": 2703900000,
     "netIncome": 34500000,
     "assets": 2101500000,
-    "equity": 1236600000,
+    "equity": 1233800000,
     "marketCap": 637583506,
     "price": 22.99,
     "shares": 28220626
@@ -29839,15 +29839,15 @@
     "revenue": 0,
     "netIncome": 0,
     "assets": 0,
-    "equity": 0
+    "equity": 0.0022642730066310852
    },
    "abs": {
     "revenue": 2703900000,
     "netIncome": 34500000,
     "assets": 0,
-    "equity": 0
+    "equity": 2800000
    },
-   "worst": 0,
+   "worst": 0.0022642730066310852,
    "status": "match"
   },
   {
@@ -36371,8 +36371,8 @@
    "our": {
     "revenue": 1581900000,
     "netIncome": 56700000,
-    "assets": 1725300000,
-    "equity": 656500000,
+    "assets": 1875100000,
+    "equity": 591000000,
     "marketCap": 677283445,
     "price": 36.35,
     "shares": 18409444
@@ -36386,16 +36386,16 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.0016202766043631734,
-    "equity": 0.12559936068193928
+    "assets": 0.07839581888965921,
+    "equity": 0.21283963771976558
    },
    "abs": {
     "revenue": 1581900000,
     "netIncome": 56700000,
-    "assets": 2800000,
-    "equity": 94300000
+    "assets": 147000000,
+    "equity": 159800000
    },
-   "worst": 0.12559936068193928,
+   "worst": 0.21283963771976558,
    "status": "diverge"
   },
   {
