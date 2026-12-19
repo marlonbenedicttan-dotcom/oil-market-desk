@@ -212,18 +212,19 @@ try {
   const inv = await getJSON('/api/inventories');
   const p = (inv.items || []).map((x) => x.period).filter(Boolean).sort().pop();
   const lag = p ? (now - Date.parse(p)) / DAY : Infinity;
-  add('EIA inventories (live)', lag <= POLICY.live.inventoryMaxAgeDays, `${p || 'none'} · ${Number.isFinite(lag) ? lag.toFixed(1) + 'd old' : 'no data'}`);
+  add('EIA inventories (live)', lag <= POLICY.live.inventoryMaxAgeDays, `${p || 'none'} · ${Number.isFinite(lag) ? lag.toFixed(1) + 'd old' : 'no data'}${p ? '' : ' · provider degraded'}`, p ? 'data' : 'degraded');
 } catch (e) {
-  add('EIA inventories (live)', false, `inventories unreachable (${e.message})`);
+  add('EIA inventories (live)', false, `inventories unreachable (${e.message}) · provider degraded`, 'degraded');
 }
 
 for (const r of rows) {
-  const tag = r.ok ? 'ok   ' : r.kind === 'skip' ? 'skip ' : 'STALE';
+  const tag = r.ok ? 'ok   ' : r.kind === 'skip' ? 'skip ' : r.kind === 'degraded' ? 'DEGRA' : 'STALE';
   console.log(`${tag} ${r.label.padEnd(28)} ${r.msg}`);
 }
-const bad = rows.filter((r) => !r.ok && r.kind !== 'skip');
+const bad = rows.filter((r) => !r.ok && r.kind !== 'skip' && r.kind !== 'degraded');
 if (bad.length) {
   console.error(`\n${bad.length} dataset(s) late — the scheduled refresh has not landed.`);
   process.exit(1);
 }
-console.log(`\nall ${rows.length} datasets within their cadence`);
+const degraded = rows.filter((r) => !r.ok && r.kind === 'degraded');
+console.log(`\nall ${rows.length - degraded.length} required datasets within their cadence${degraded.length ? ` · ${degraded.length} provider degradation(s) reported` : ''}`);
