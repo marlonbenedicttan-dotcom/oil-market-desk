@@ -6165,7 +6165,7 @@ const server = http.createServer(async (req, res) => {
             via = 'proxy';
             out = await read(await fetch(`${EIA_PROXY}${path}?${p}`, { headers: UA }));
           }
-          eiaCheckCache = { at: t, body: { configured: true, via, ...out } };
+          eiaCheckCache = { at: t, body: { configured: true, via, ...out, key: { len: key.length, alnum: /^[A-Za-z0-9]+$/.test(key), nonAlnum: [...new Set(key.replace(/[A-Za-z0-9]/g, ''))].join('') } } };
         } catch (e) {
           eiaCheckCache = { at: t, body: { configured: true, error: String(e.message || e) } };
         }
