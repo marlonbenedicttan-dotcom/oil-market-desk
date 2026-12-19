@@ -53,13 +53,13 @@ async function ping() {
 // routes the app uses are forwarded, GET only. /eia/v2/... -> https://api.eia.gov/v2/...
 const EIA_ORIGIN = 'https://api.eia.gov';
 const EIA_ROUTES = /^\/v2\/(petroleum|natural-gas)\/[a-z0-9/_-]+$/i;
-async function eiaProxy(url) {
+async function eiaProxy(url, request) {
   const path = url.pathname.replace(/^\/eia/, '');
   if (!EIA_ROUTES.test(path)) return new Response('not allowed', { status: 400 });
-  const r = await fetch(`${EIA_ORIGIN}${path}${url.search}`, {
-    method: 'GET',
-    headers: { 'User-Agent': 'Mozilla/5.0 (oil-basis)', Accept: 'application/json' },
-  });
+  const reqHeaders = { 'User-Agent': 'Mozilla/5.0 (oil-basis)', Accept: 'application/json' };
+  const apiKey = request.headers.get('X-Api-Key');
+  if (apiKey) reqHeaders['X-Api-Key'] = apiKey;
+  const r = await fetch(`${EIA_ORIGIN}${path}${url.search}`, { method: 'GET', headers: reqHeaders });
   const headers = new Headers(r.headers);
   headers.set('cache-control', 'no-store');
   return new Response(r.body, { status: r.status, headers });
@@ -76,7 +76,7 @@ export default {
   // A manual request always pings: that is how you warm the desk outside the window.
   async fetch(request) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith('/eia/')) return eiaProxy(url);
+    if (url.pathname.startsWith('/eia/')) return eiaProxy(url, request);
     const state = awake()
       ? `wake window ${wakeFromHour()}:00–24:00 SGT (${windowHours()} h/day)`
       : `outside the window ${wakeFromHour()}:00–24:00 SGT (manual wake)`;

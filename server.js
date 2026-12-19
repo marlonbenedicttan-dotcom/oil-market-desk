@@ -6139,6 +6139,20 @@ const server = http.createServer(async (req, res) => {
         return res.end(JSON.stringify({ fred: fredId, error: String(e.message || e) }));
       }
     }
+    // ?mode=header tests the key as an X-Api-Key header through the Worker (no key in the URL).
+    if (String(url.searchParams.get('mode') || '') === 'header') {
+      const key = (process.env.EIA_API_KEY || '').trim();
+      const send = (obj) => { res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(obj)); };
+      if (!key) return send({ configured: false });
+      const p = new URLSearchParams({ frequency: 'weekly', 'data[0]': 'value', 'facets[series][]': 'WCRSTUS1', 'sort[0][column]': 'period', 'sort[0][direction]': 'desc', length: '1' });
+      try {
+        const r = await fetch(`${EIA_PROXY}/v2/petroleum/stoc/wstk/data/?${p}`, { headers: { ...UA, 'X-Api-Key': key } });
+        const text = await r.text();
+        let code = null, json = true;
+        try { code = JSON.parse(text)?.error?.code || null; } catch { json = false; }
+        return send({ configured: true, mode: 'proxy-header', status: r.status, code, json, blocked: !json });
+      } catch (e) { return send({ configured: true, mode: 'proxy-header', error: String(e.message || e) }); }
+    }
     const t = Date.now();
     if (!eiaCheckCache || t - eiaCheckCache.at > 60e3) {
       const key = (process.env.EIA_API_KEY || '').trim();
