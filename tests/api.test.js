@@ -590,6 +590,17 @@ test('/api/market rows carry a source + as-of for the freshness badge', async ()
   assert.equal(wti.physicalSource, 'FRED');
   assert.ok(wti.paperDate == null || /^\d{4}-\d{2}-\d{2}$/.test(wti.paperDate));
   assert.equal(m.benchmarks.find((b) => b.id === 'gold').physicalSource, null); // futures-only → no spot to badge
+  // EIA-only physical
+  // instruments that fall back to FRED must say so, not label the value as EIA.
+  const jet = m.benchmarks.find((b) => b.id === 'jet');
+  if (jet && jet.physical != null && !process.env.EIA_API_KEY) assert.equal(jet.physicalSource, 'FRED (EIA fallback)');
+});
+
+test('/api/inventories labels each row with its effective source', async () => {
+  const inv = await (await fetch(`http://localhost:${PORT}/api/inventories`)).json();
+  assert.ok(inv.items.length >= 1, 'snapshot or live inventories present');
+  for (const item of inv.items) assert.ok(['EIA', 'EIA HTML', 'FRED', 'EIA snapshot'].includes(item.source), `${item.key} has source ${item.source}`);
+  if (inv.gas) assert.ok(['EIA', 'EIA HTML', 'FRED', 'EIA snapshot'].includes(inv.gas.source), `gas has source ${inv.gas.source}`);
 });
 
 test('/api/history carries 1D/1W/1M/YTD/1Y deltas per instrument', async () => {

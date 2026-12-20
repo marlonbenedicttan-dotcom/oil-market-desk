@@ -419,22 +419,29 @@ async function eiaSeries(id, days = 220) {
 }
 
 // Spot series: FRED directly, or EIA (needs a free key) with the FRED mirror of the same series as the
-// fallback — so the two spot-only energy instruments are never blank just because no key was set or
-// the key stops working. Never let one dead feed take the app down: a rejected EIA request must land
-// on the FRED mirror, not reject the market board.
-const spotSeries = (b, days) => {
-  if (!b.physical) return Promise.resolve({});
-  // The FRED series is the instrument's own physical id; EIA instruments name their FRED mirror.
-  const fred = () => (b.fredFallback || b.source !== 'eia'
-    ? fredSeries(b.fredFallback || b.physical, days).catch(() => ({}))
-    : Promise.resolve({}));
+// fallback. Returns the effective source too, so a fallback value is never labelled as primary data.
+async function resolveSpot(b, days) {
+  if (!b.physical) return { data: {}, source: null };
   if (b.source === 'eia') {
-    return eiaSeries(b.physical, days)
-      .then((s) => (Object.keys(s).length ? s : fred()))
-      .catch(() => fred());
+    try {
+      const s = await eiaSeries(b.physical, days);
+      if (Object.keys(s).length) return { data: s, source: 'EIA' };
+    } catch { /* fall through to FRED */ }
+    if (b.fredFallback) {
+      try {
+        const f = await fredSeries(b.fredFallback, days);
+        if (Object.keys(f).length) return { data: f, source: 'FRED (EIA fallback)' };
+      } catch {}
+    }
+    return { data: {}, source: null };
   }
-  return fred();     // FRED can 403/return maintenance: the paper price is what matters, the spot is the basis
-};
+  try {
+    const f = await fredSeries(b.physical, days);
+    if (Object.keys(f).length) return { data: f, source: 'FRED' };
+  } catch {}
+  return { data: {}, source: null };
+}
+const spotSeries = (b, days) => resolveSpot(b, days).then((r) => r.data);
 
 // ---------------------------------------------------------------------------
 // Cache
@@ -491,7 +498,7 @@ const within = (p, ms) => Promise.race([
 // One minute, not three: this is the number on the board. Twelve futures symbols a minute is a light
 // Yahoo load, and the two-minute warm loop keeps every one of them hot.
 const paperFor = (b) => (b.paper ? cached('p:' + b.paper, 60_000, () => yahooSeries(b.paper, '5d', '1d')) : Promise.resolve({ price: null }));
-const physFor = (b) => (b.physical ? cached('f:' + b.physical, 3_600_000, () => spotSeries(b, 14)) : Promise.resolve({}));
+const physFor = (b) => (b.physical ? cached('f:' + b.physical, 3_600_000, () => resolveSpot(b, 14)) : Promise.resolve({ data: {}, source: null }));
 const hPaperFor = (b) => (b.paper ? cached('hp:' + b.paper, 3_600_000, () => yahooSeries(b.paper, '2y', '1d')) : Promise.resolve({ series: {} }));
 const hPhysFor = (b) => (b.physical ? cached('hf:' + b.physical, 3_600_000, () => spotSeries(b, 380)) : Promise.resolve({}));
 // ~2 years of daily prices for the multi-horizon deltas: a plain '1y' range starts a
@@ -536,7 +543,8 @@ async function contractSeries(symbol) {
 const getMarket = () => cachedSWR('market', 60_000, buildMarket, 2 * 60_000);
 async function buildMarket() {
   const rows = await Promise.all(BENCHMARKS.map(async (b) => {
-    const [p, f] = await Promise.all([paperFor(b), physFor(b)]);
+    const [p, fRes] = await Promise.all([paperFor(b), physFor(b)]);
+    const f = fRes.data || {};
     const dates = Object.keys(f).sort();
     const last = dates[dates.length - 1] ?? null;
     const prev = dates[dates.length - 2] ?? null;
@@ -554,7 +562,7 @@ async function buildMarket() {
       // real-barrel assessments lag). The UI shows these as a source + as-of badge.
       paperDate: pDates[pDates.length - 1] ?? null,
       paperSource: b.paper ? 'Yahoo Finance' : null,
-      physicalSource: b.physical ? (b.source === 'eia' ? 'EIA' : 'FRED') : null,
+      physicalSource: b.physical ? (fRes.source || (b.source === 'eia' ? 'EIA' : 'FRED')) : null,
     };
   }));
   const by = Object.fromEntries(rows.map((r) => [r.id, r]));
@@ -836,7 +844,9 @@ async function eiaStocks(id, weeks = 320) {
   };
   const fallback = async () => {
     const history = await fromEiaHistory();
-    return history.length ? history : fromFred();
+    if (history.length) return { data: history, source: 'EIA HTML' };
+    const rows = await fromFred();
+    return { data: rows, source: rows.length ? 'FRED' : null };
   };
   const key = process.env.EIA_API_KEY;
   if (!key) return fallback();
@@ -849,7 +859,7 @@ async function eiaStocks(id, weeks = 320) {
     const res = await eiaGet('/v2/petroleum/stoc/wstk/data/', p);
     if (!res.ok) { console.error(`[eia stocks] ${id} -> ${res.status} — using EIA history/FRED`); return fallback(); }
     const rows = ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
-    return rows.length ? rows : fallback();
+    return rows.length ? { data: rows, source: 'EIA' } : fallback();
   } catch (e) {
     console.error(`[eia stocks] ${id} -> ${e.message} — using EIA history/FRED`);
     return fallback();
@@ -857,26 +867,32 @@ async function eiaStocks(id, weeks = 320) {
 }
 async function eiaWeekly(route, id, weeks = 320) {
   const key = process.env.EIA_API_KEY;
-  if (!key) return [];
+  if (!key) return { data: [], source: null };
   const p = new URLSearchParams();
   p.set('api_key', key); p.set('frequency', 'weekly');
   p.append('data[0]', 'value'); p.append('facets[series][]', id);
   p.set('start', new Date(Date.now() - weeks * 7 * 864e5).toISOString().slice(0, 10));
   p.append('sort[0][column]', 'period'); p.append('sort[0][direction]', 'asc'); p.set('length', '1000');
   const res = await eiaGet(`/v2/${route}/data/`, p);
-  if (!res.ok) { console.error(`[eia] ${id} -> ${res.status}`); return []; }
-  return ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
+  if (!res.ok) { console.error(`[eia] ${id} -> ${res.status}`); return { data: [], source: null }; }
+  const rows = ((await res.json()).response?.data || []).map((r) => ({ period: r.period, value: parseFloat(r.value) }));
+  return { data: rows, source: rows.length ? 'EIA' : null };
 }
 async function getInventories() {
   return cached('inventories', 6 * 3600e3, async () => {
     const results = await Promise.all(Object.entries(INV_SERIES).map(async ([k, s]) => {
-      let arr = [];
-      try { arr = await eiaStocks(s.id); } catch { arr = []; }
-      if (!arr.length && EIA_SNAPSHOT && EIA_SNAPSHOT.stocks) arr = EIA_SNAPSHOT.stocks[k] || [];
-      return [k, arr];
+      let res = { data: [], source: null };
+      try { res = await eiaStocks(s.id); } catch {}
+      let arr = res.data || [];
+      let source = res.source;
+      if (!arr.length && EIA_SNAPSHOT && EIA_SNAPSHOT.stocks) {
+        arr = EIA_SNAPSHOT.stocks[k] || [];
+        if (arr.length) source = 'EIA snapshot';
+      }
+      return [k, arr, source];
     }));
     const items = [];
-    for (const [k, arr] of results) {
+    for (const [k, arr, source] of results) {
       if (arr.length < 10) continue;
       const last = arr[arr.length - 1];
       const prev = arr[arr.length - 2];
@@ -899,14 +915,20 @@ async function getInventories() {
         surprise: seasonal != null && wow != null ? Math.round(wow - seasonal) : null,
         years: sameWeek.length,
         unit: 'kbbl',
+        source,
         history: inventoryBands(arr, 156, 5),
       });
     }
     let gas = null;
     try {
-      let garr = [];
-      try { garr = await eiaWeekly('natural-gas/stor/wkly', 'NW2_EPG0_SWO_R48_BCF'); } catch { garr = []; }
-      if (!garr.length && EIA_SNAPSHOT && Array.isArray(EIA_SNAPSHOT.gas)) garr = EIA_SNAPSHOT.gas;
+      let res = { data: [], source: null };
+      try { res = await eiaWeekly('natural-gas/stor/wkly', 'NW2_EPG0_SWO_R48_BCF'); } catch {}
+      let garr = res.data || [];
+      let gasSource = res.source;
+      if (!garr.length && EIA_SNAPSHOT && Array.isArray(EIA_SNAPSHOT.gas)) {
+        garr = EIA_SNAPSHOT.gas;
+        if (garr.length) gasSource = 'EIA snapshot';
+      }
       if (garr.length > 5) {
         const last = garr[garr.length - 1], prev = garr[garr.length - 2];
         const wows = []; for (let i = 1; i < garr.length; i++) wows.push({ period: garr[i].period, wow: garr[i].value - garr[i - 1].value });
@@ -914,7 +936,7 @@ async function getInventories() {
         const sameWeek = wows.filter((w) => isoWeek(w.period) === targetWk && w.period !== last.period);
         const seasonal = sameWeek.length >= 3 ? sameWeek.reduce((a, b) => a + b.wow, 0) / sameWeek.length : null;
         const wow = prev ? last.value - prev.value : null;
-        gas = { period: last.period, value: last.value, wow, seasonal: seasonal != null ? Math.round(seasonal) : null, surprise: seasonal != null && wow != null ? Math.round(wow - seasonal) : null, seasonalMin: sameWeek.length >= 3 ? Math.round(Math.min(...sameWeek.map((w) => w.wow))) : null, seasonalMax: sameWeek.length >= 3 ? Math.round(Math.max(...sameWeek.map((w) => w.wow))) : null, unit: 'BCF', history: inventoryBands(garr, 156, 5) };
+        gas = { period: last.period, value: last.value, wow, seasonal: seasonal != null ? Math.round(seasonal) : null, surprise: seasonal != null && wow != null ? Math.round(wow - seasonal) : null, seasonalMin: sameWeek.length >= 3 ? Math.round(Math.min(...sameWeek.map((w) => w.wow))) : null, seasonalMax: sameWeek.length >= 3 ? Math.round(Math.max(...sameWeek.map((w) => w.wow))) : null, unit: 'BCF', source: gasSource, history: inventoryBands(garr, 156, 5) };
       }
     } catch {}
     return { items, gas, fetched: new Date().toISOString() };
