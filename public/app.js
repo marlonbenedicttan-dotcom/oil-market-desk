@@ -142,7 +142,8 @@ function updateFreshness(iso) {
   const upd = $('updated');
   if (upd) {
     upd.textContent = label ? 'updated ' + label : 'price data —';
-    upd.dataset.short = label ? 'updated ' + shortAge(iso) : 'price data —';
+    upd.dataset.short = label ? shortAge(iso) : 'price data —';
+    upd.title = label ? 'Market data updated ' + label : 'Price data unavailable';
   }
   const dot = $('fresh'); if (!dot) return;
   const mins = iso ? (Date.now() - Date.parse(iso)) / 60000 : Infinity;

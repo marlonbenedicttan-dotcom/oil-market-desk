@@ -231,7 +231,7 @@ test('mobile freshness label uses a compact short age', () => {
   assert.equal(ui.shortAge(ago(180)), '3h ago');
   assert.equal(ui.shortAge(ago(60 * 49)), '2d ago');
   ui.updateFreshness(ago(5));
-  assert.equal(document.getElementById('updated').dataset.short, 'updated 5m ago');
+  assert.equal(document.getElementById('updated').dataset.short, '5m ago');
 });
 
 test('the app shell preload and script use the same versioned app.js', () => {
