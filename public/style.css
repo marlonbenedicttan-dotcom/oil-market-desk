@@ -4731,5 +4731,5 @@ body{padding-bottom:27px}
   #cal-prev, #cal-next { min-width: 44px; min-height: 44px; }
   .calendar-rail .cal-day { min-height: 44px; }
   .co-region button, .co-region-fixed, .jp-presets button, .co-views button,
-  .co-ret, .co-ftoggle, .ma-chip, .deal-chip, .cal-modes button { min-height: 44px; }
+  .co-ret, .co-ftoggle, .ma-chip, .deal-chip, .calendar-rail .cal-modes button { min-height: 44px; }
 }
