@@ -13,7 +13,7 @@ Updated: 2026-12-20T04:15:00Z
 ## In progress
 - Phase 8 soak: 2026-12-20T04:00Z → 2027-01-03T04:00Z. No open issues at start.
 
-## Remaining lower-priority
-- Phase 3: expose precise EIA-vs-FRED provenance in API labels beyond the current static `physicalSource`.
-- Phase 4: move optional Korea/DART work into its own workflow owner if it blocks weekly publication again.
-- Phase 5: further narrow retry/staging policies per market where evidence justifies it.
+## Completed follow-ups
+- Phase 3: effective spot and inventory source labels exposed and verified live.
+- Phase 4: Korea/DART moved to its own `korea-daily` workflow and removed from US daily/weekly publication.
+- Phase 5: staging narrowed for US and Korea chart artifacts; remaining retry refinements are optional evidence-driven work.

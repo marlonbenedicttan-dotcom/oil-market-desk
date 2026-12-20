@@ -4625,5 +4625,12 @@ second free service, and never "keep it warm" around the clock.
   `/api/eia-check` reports `200`, JSON, key accepted, and 319 weekly observations for each series.
 - **Observation period**: started 2026-12-20 04:00 UTC; ends 2027-01-03 04:00 UTC. Active monitors:
   the 30-minute deployment watchdog, the daily `data-freshness` check, `eia-weekly`, and the scheduled
-  market refreshes. `npm test` is green at 660 tests. Remaining lower-priority items: expose precise
-  EIA-vs-FRED provenance in API labels and split the optional Korea job into its own workflow owner.
+  market refreshes. `npm test` is green at 660 tests.
+- **Follow-up (same day)**: spot and inventory rows now carry their effective source:
+  `/api/market` reports `FRED`, `EIA` or `FRED (EIA fallback)` per benchmark, and `/api/inventories`
+  reports `EIA`, `EIA HTML`, `FRED` or `EIA snapshot` per item and for gas storage. Verified live:
+  WTI/Brent show FRED, jet/propane show EIA, and every inventory row shows EIA.
+- **Korea ownership**: `.github/workflows/korea-daily.yml` now owns the DART pass, Korean history
+  merges, Korea list, Korea chart store and Korean artifacts on its own `korea-daily` concurrency
+  group (Tue–Sat 08:00 UTC; Saturday also refreshes the KOSPI universe). `companies-daily` and
+  `companies-weekly` no longer run DART or stage Korean files. Workflow tests cover the separation.
