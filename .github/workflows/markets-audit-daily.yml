@@ -41,6 +41,12 @@ jobs:
             data/cache/taiwan-profiles
           key: tw-cache-${{ github.run_id }}
           restore-keys: tw-cache-
+      - name: Restore the DART cache so the Korea ledger can compare source periods
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: data/cache/dart
+          key: dart-cache-${{ github.run_id }}
+          restore-keys: dart-cache-
       - name: Audit every market
         continue-on-error: true
         run: npm run audit:all

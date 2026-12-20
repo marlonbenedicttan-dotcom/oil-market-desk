@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classify, latestPeriod, dartPeriodEnd, ageDays } from '../src/refresh-ledger.js';
+import { classify, latestPeriod, dartPeriodEnd, ageDays, companyFile } from '../src/refresh-ledger.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DATA = join(ROOT, 'data');
@@ -79,7 +79,7 @@ const rowsFor = (m) => {
   }
   const dir = join(DATA, m.dir);
   if (!existsSync(dir)) return [];
-  return readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => {
+  return readdirSync(dir).filter(companyFile).map((f) => {
     const file = join(dir, f);
     const c = read(file);
     if (!c) return null;
@@ -92,7 +92,7 @@ const rowsFor = (m) => {
 const ledger = { updated: new Date().toISOString(), today: TODAY, markets: {}, totals: {}, companies: [] };
 const queue = { updated: ledger.updated, entries: [] };
 for (const m of MARKETS) {
-  const stat = { companies: 0, fresh: 0, repair: 0, stale: 0, inactive: 0, unknown: 0, sourceAware: Boolean(m.source) };
+  const stat = { companies: 0, fresh: 0, repair: 0, stale: 0, inactive: 0, unknown: 0, noFilings: 0, sourceAware: Boolean(m.source) };
   const entries = [];
   for (const row of rowsFor(m)) {
     const c = row.c;
@@ -100,7 +100,7 @@ for (const m of MARKETS) {
     const sourceLatest = m.source === 'jquants' ? japanSource(c)
       : m.source === 'dart' ? koreaSource(c) : null;
     const priceDate = c.priceDate || row.updated || null;
-    const cls = classify({ published, sourceLatest, priceDate, today: TODAY });
+    const cls = classify({ published, sourceLatest, priceDate, today: TODAY, noFilings: Boolean(c.noFilings) });
     entries.push({
       market: m.id,
       id: row.id,
@@ -113,6 +113,10 @@ for (const m of MARKETS) {
       priceDate,
       lastAttempt: row.mtime,
       source: m.source || null,
+      reason: cls.status === 'no-filings' ? (c.noFilingsReason || 'no periodic filing')
+        : cls.status === 'stale' ? `latest statement ${published} is ${cls.publishedAge}d old (>450d)`
+          : cls.status === 'unknown' ? 'no usable statement period in source data'
+            : null,
     });
   }
   // Detail directories contain both the exchange code and the ticker alias (Japan 7157/71570).
@@ -124,7 +128,7 @@ for (const m of MARKETS) {
   }
   for (const entry of best.values()) {
     stat.companies++;
-    stat[entry.status]++;
+    stat[entry.status === 'no-filings' ? 'noFilings' : entry.status]++;
     ledger.companies.push(entry);
     if (entry.status === 'repair') queue.entries.push(entry);
   }
@@ -132,10 +136,10 @@ for (const m of MARKETS) {
   console.log(`${m.label.padEnd(12)} companies ${String(stat.companies).padStart(5)} · fresh ${String(stat.fresh).padStart(5)} · repair ${String(stat.repair).padStart(4)} · stale ${String(stat.stale).padStart(3)} · inactive ${String(stat.inactive).padStart(3)} · unknown ${String(stat.unknown).padStart(3)}`);
 }
 ledger.totals = Object.values(ledger.markets).reduce((a, s) => {
-  for (const k of ['companies', 'fresh', 'repair', 'stale', 'inactive', 'unknown']) a[k] = (a[k] || 0) + s[k];
+  for (const k of ['companies', 'fresh', 'repair', 'stale', 'inactive', 'unknown', 'noFilings']) a[k] = (a[k] || 0) + s[k];
   return a;
 }, {});
 writeFileSync(join(DATA, 'refresh-ledger.json'), JSON.stringify(ledger));
 writeFileSync(join(DATA, 'refresh-queue.json'), JSON.stringify(queue));
-console.log(`\nledger: ${ledger.totals.companies} companies · ${ledger.totals.repair} repair · ${ledger.totals.stale} stale · ${ledger.totals.inactive} inactive · ${ledger.totals.unknown} unknown`);
+console.log(`\nledger: ${ledger.totals.companies} companies · ${ledger.totals.repair} repair · ${ledger.totals.stale} stale · ${ledger.totals.inactive} inactive · ${ledger.totals.unknown} unknown · ${ledger.totals.noFilings} no-filings`);
 console.log(`queue: data/refresh-queue.json (${queue.entries.length})`);

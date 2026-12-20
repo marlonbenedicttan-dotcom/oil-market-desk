@@ -13,10 +13,16 @@ export const ageDays = (date, today) => {
 };
 
 export const latestPeriod = (c) => {
-  const dates = (c.quarters || []).map((q) => String(q.end || q.d || '').slice(0, 10)).filter(Boolean);
-  if (dates.length) return dates.sort().at(-1);
-  return String(c.latestEnd || c.ttmEnd || '').slice(0, 10) || null;
+  const dates = [
+    ...(c.quarters || []).map((q) => String(q.end || q.d || '').slice(0, 10)),
+    String(c.latestEnd || '').slice(0, 10),
+    String(c.ttmEnd || '').slice(0, 10),
+  ].filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d));
+  return dates.sort().at(-1) || null;
 };
+
+// Detail directories carry an internal `_stamp.json` marker beside company files; it is not a company.
+export const companyFile = (name) => typeof name === 'string' && name.endsWith('.json') && !name.startsWith('_');
 
 // DART report codes: 11013 Q1, 11012 H1, 11014 Q3, 11011 annual. Korean fiscal years are normally
 // December, so this is the expected period end; a non-December filer is still flagged by the same
@@ -28,10 +34,10 @@ export const dartPeriodEnd = (year, reportCode) => {
   return md ? `${y}-${md}` : null;
 };
 
-export const classify = ({ published, sourceLatest, priceDate, today }) => {
+export const classify = ({ published, sourceLatest, priceDate, today, noFilings = false }) => {
   const publishedAge = ageDays(published, today);
   const priceAge = ageDays(priceDate, today);
-  if (!published) return { status: 'unknown', publishedAge, priceAge, sourceNewer: false };
+  if (!published) return { status: noFilings ? 'no-filings' : 'unknown', publishedAge, priceAge, sourceNewer: false };
   if (priceAge == null || priceAge > 45) return { status: 'inactive', publishedAge, priceAge, sourceNewer: false };
   if (sourceLatest && sourceLatest > published) return { status: 'repair', publishedAge, priceAge, sourceNewer: true };
   if (publishedAge != null && publishedAge > 450) return { status: 'stale', publishedAge, priceAge, sourceNewer: false };
