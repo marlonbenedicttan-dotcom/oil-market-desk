@@ -4634,3 +4634,31 @@ second free service, and never "keep it warm" around the clock.
   merges, Korea list, Korea chart store and Korean artifacts on its own `korea-daily` concurrency
   group (Tue–Sat 08:00 UTC; Saturday also refreshes the KOSPI universe). `companies-daily` and
   `companies-weekly` no longer run DART or stage Korean files. Workflow tests cover the separation.
+
+## Health visibility, fundamentals triage and external alerts (2026-12-20, later)
+
+- **Provider health in `/health`**: `sources` now reports compact state for Yahoo, FRED, EIA and
+  Treasury (state, last attempt/success/failure, status code, error class, fallback mode) with no
+  keys or upstream bodies. The watchdog and app populate it; a healthy site currently shows
+  Yahoo/FRED/EIA `healthy`.
+- **Fundamentals triage**: `latestPeriod` now takes the newest of quarterly rows, `latestEnd` and
+  `ttmEnd` (it previously ignored newer annual/TTM ends when quarters existed). `_stamp.json` files
+  are no longer counted as companies. US FDIC-only banks (`OZK`, `PFBC`) are classified `no-filings`
+  with their reason instead of `unknown`. The all-markets audit restores the DART cache so Korea
+  source periods can produce repair queue entries. Current ledger: 10,695 companies · 10,677 fresh ·
+  1 repair · 4 stale (`009440`, HK `0068`, HK `1609`, ZA `VIS`) · 10 unknown · 2 no-filings. `/health`
+  lists every stale/unknown/no-filings entry with its reason under `freshness.fundamentals`.
+- **External alerts**: `scripts/notify-alert.mjs` sends alerts to email (Resend or SMTP) or a webhook
+  when the matching GitHub Actions secrets exist. `ALERT_WEBHOOK_URL` is configured for the repo with
+  an ntfy topic; `data-freshness` and `deployment-watchdog` call it when opening/updating and closing
+  issues. Verified end-to-end with a forced watchdog failure (issue #12 opened, ntfy alert delivered)
+  and the next healthy run (issue closed, recovery alert delivered). Email remains optional: add
+  `RESEND_API_KEY` + `DIGEST_TO` (or SMTP secrets) in GitHub Actions secrets.
+- **Render churn**: `render.yaml` buildFilter now ignores `data/refresh-ledger.json` and
+  `data/refresh-queue.json`, so the standalone all-markets audit commit no longer triggers a deploy.
+  Other data commits still deploy because the server reads those files at startup; full deploy
+  batching needs a Render deploy-hook/second instance decision and is documented in the hosting
+  budget note above.
+- **Manual workflow verification started** at 2026-12-20 05:01 UTC: `korea-daily` run 50583706945
+  and `companies-weekly` run 50583709858 were still in their long refresh steps while this note was
+  written; check their conclusions before treating the ownership split as proven in production.
