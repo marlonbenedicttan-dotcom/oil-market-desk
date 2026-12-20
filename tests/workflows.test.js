@@ -34,6 +34,22 @@ test('the deployment watchdog runs every 30 minutes and updates one durable issu
   assert.match(y, /actions\/upload-artifact@[0-9a-f]{40}/);
 });
 
+test('watchdogs can route alerts to email or webhook when secrets are configured', () => {
+  for (const f of ['deployment-watchdog.yml', 'data-freshness.yml']) {
+    const y = wf(f);
+    assert.match(y, /scripts\/notify-alert\.mjs/, `${f} never delivers external alerts`);
+    assert.match(y, /ALERT_WEBHOOK_URL: \$\{\{ secrets\.ALERT_WEBHOOK_URL \}\}/, `${f} missing webhook secret wiring`);
+    assert.match(y, /RESEND_API_KEY: \$\{\{ secrets\.RESEND_API_KEY \}\}/, `${f} missing Resend secret wiring`);
+    assert.match(y, /DIGEST_TO: \$\{\{ secrets\.DIGEST_TO \}\}/, `${f} missing alert recipient wiring`);
+  }
+});
+
+test('audit-only ledger commits do not trigger a Render deploy', () => {
+  const r = readFileSync(join(ROOT, 'render.yaml'), 'utf8');
+  assert.match(r, /"data\/refresh-ledger\.json"/);
+  assert.match(r, /"data\/refresh-queue\.json"/);
+});
+
 test('every market workflow still keeps the history it accumulates', () => {
   const cd = wf('companies-daily.yml');
   assert.match(cd, /merge-history\.mjs us/, 'companies-daily no longer keeps US quarters');

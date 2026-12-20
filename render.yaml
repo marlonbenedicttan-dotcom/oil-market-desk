@@ -42,6 +42,10 @@ services:
         - "data/audit-markets.json"
         - "data/audit-company-charts.json"
         - "data/data-quality.json"
+        # Audit-only commits: the health ledger refreshes on the next data deploy and the queue is
+        # not read by the server, so the all-markets audit no longer starts a deploy by itself.
+        - "data/refresh-ledger.json"
+        - "data/refresh-queue.json"
     # /health is deliberately public even with AUTH_USER/AUTH_PASS set: Render probes this path to
     # decide a deploy is live, and a 401 from a password-protected "/" would mark every deploy failed.
     healthCheckPath: /health

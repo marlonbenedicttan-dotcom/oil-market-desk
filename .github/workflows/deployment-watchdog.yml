@@ -55,6 +55,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPORT: ${{ steps.watchdog.outputs.report }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
         run: |
           if [ ! -s watchdog-issue.md ]; then
             {
@@ -70,16 +79,35 @@ jobs:
             gh issue edit "$num" --repo "${{ github.repository }}" --body-file watchdog-issue.md
             echo "updated issue #$num"
           else
-            gh issue create --repo "${{ github.repository }}" --title "Deployment watchdog failed" --body-file watchdog-issue.md
+            issue_url=$(gh issue create --repo "${{ github.repository }}" --title "Deployment watchdog failed" --body-file watchdog-issue.md)
+            echo "created $issue_url"
+            ALERT_SUBJECT="[Watchtower] Deployment watchdog failed" ALERT_TEXT_FILE=watchdog-issue.md ALERT_URL="$issue_url" node scripts/notify-alert.mjs
           fi
       - name: Close the issue when healthy again
         if: steps.watchdog.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
         run: |
+          closed=0
           for n in $(gh issue list --repo "${{ github.repository }}" --state open --search "Deployment watchdog failed in:title" --json number -q '.[].number'); do
             gh issue close "$n" --repo "${{ github.repository }}" --comment "Deployment is healthy again at $(date -u +%FT%TZ)."
+            closed=1
           done
+          if [ "$closed" = "1" ]; then
+            ALERT_SUBJECT="[Watchtower] Deployment recovered" \
+              ALERT_TEXT="The deployment watchdog is healthy again." \
+              ALERT_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              node scripts/notify-alert.mjs
+          fi
       - name: Keep the job green; the issue is the alert
         if: steps.watchdog.outcome == 'failure'
         run: echo 'Deployment watchdog failed; the open issue is the durable alert.'

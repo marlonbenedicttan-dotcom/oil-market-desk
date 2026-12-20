@@ -38,32 +38,62 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPORT: ${{ steps.freshness.outputs.report }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
         run: |
-          if gh issue list --repo "${{ github.repository }}" --state open --search "Data refresh is stale in:title" | grep -q .; then
-            echo 'issue already open'
+          POLICY=$(node scripts/freshness-policy-summary.mjs)
+          {
+            echo "One or more datasets are past their cadence. The site may be serving numbers that look current but are not."
+            echo
+            printf '%s\n' "$REPORT"
+            echo
+            printf '%s\n' "$POLICY"
+            echo
+            echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > issue.md
+          num=$(gh issue list --repo "${{ github.repository }}" --state open --search "Data refresh is stale in:title" --json number -q '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --repo "${{ github.repository }}" --body-file issue.md
+            echo "updated existing issue #$num"
           else
-            POLICY=$(node scripts/freshness-policy-summary.mjs)
-            {
-              echo "One or more datasets are past their cadence. The site may be serving numbers that look current but are not."
-              echo
-              printf '%s\n' "$REPORT"
-              echo
-              printf '%s\n' "$POLICY"
-              echo
-              echo "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-            } > issue.md
-            gh issue create --repo "${{ github.repository }}" \
+            issue_url=$(gh issue create --repo "${{ github.repository }}" \
               --title "Data refresh is stale" \
-              --body-file issue.md
+              --body-file issue.md)
+            echo "created $issue_url"
+            ALERT_SUBJECT="[Watchtower] Data refresh is stale" ALERT_TEXT_FILE=issue.md ALERT_URL="$issue_url" node scripts/notify-alert.mjs
           fi
       - name: Close the issue when fresh again
         if: steps.freshness.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DIGEST_TO: ${{ secrets.DIGEST_TO }}
+          MAIL_FROM: ${{ secrets.MAIL_FROM }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
         run: |
+          closed=0
           for n in $(gh issue list --repo "${{ github.repository }}" --state open --search "Data refresh is stale in:title" --json number -q '.[].number'); do
             gh issue close "$n" --repo "${{ github.repository }}" --comment "Data is fresh again."
+            closed=1
           done
+          if [ "$closed" = "1" ]; then
+            ALERT_SUBJECT="[Watchtower] Data refresh recovered" \
+              ALERT_TEXT="All required datasets are within their cadence again." \
+              ALERT_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+              node scripts/notify-alert.mjs
+          fi
       - name: Keep the job green; the issue is the alert
         if: steps.freshness.outcome == 'failure'
         run: echo 'Data is stale; the open issue is the durable alert.'
