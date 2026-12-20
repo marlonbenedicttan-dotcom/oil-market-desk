@@ -43,6 +43,15 @@ test('serves the dashboard', async () => {
   assert.doesNotMatch(html, /href="\/api\/digest"/);
 });
 
+test('/health exposes compact source health and classified fundamentals without secrets', async () => {
+  const h = await (await fetch(`http://localhost:${PORT}/health`)).json();
+  assert.ok(h.sources && h.sources.eia && h.sources.fred && h.sources.yahoo && h.sources.treasury);
+  for (const s of Object.values(h.sources)) assert.ok(['unknown', 'healthy', 'degraded', 'blocked', 'down'].includes(s.state));
+  assert.doesNotMatch(JSON.stringify(h.sources), /api_key|apiKey|token|secret|password/i);
+  assert.ok(h.freshness && h.freshness.fundamentals);
+  for (const k of ['stale', 'unknown', 'noFilings']) assert.ok(Array.isArray(h.freshness.fundamentals[k]), `${k} bucket`);
+});
+
 test('serves security headers and the disclosure files', async () => {
   const r = await fetch(`http://localhost:${PORT}/`);
   assert.match(r.headers.get('content-security-policy') || '', /frame-ancestors 'none'/);

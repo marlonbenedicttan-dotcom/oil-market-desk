@@ -17,6 +17,7 @@ import { growthRates, fromJapanHistory } from './src/growth.js';
 import { REGIME_BOARD, keepLastGood, buildRegimeRow } from './src/regime.js';
 import { RISK_SERIES, keepLastSeries, latestDate } from './src/risk.js';
 import { parseEiaHistory } from './src/eia-history.js';
+import { createSourceRegistry } from './src/source-health.js';
 import { sgn, businessDaysSince, horizonDeltas, horizonDeltasAbs, isoWeek, monthly, pctOver, pctOverDays, percentile, lastNonNull, escHtml, webhookPayload, realizedVol, computeCracks, computeCrush, computeSteel, buildRelValueRow, relValueZone, ordinal, alignPriceToRows, inventoryBands, backAdjust, pearson, logReturns, frontExpiry, curveTightness, inventoryTightness, weightedScore, seasonalGrade, seasonalAhead, contractMonthsBetween, signedPosition, signedMove, stretchScore, sdLabel, attributeMoves, newsContextOk, METHODOLOGY, positioningFlag, positioningRead, positioningDivergence, maxDrawdown, drawdownNow, realizedVolTerm, volPercentile, volVsOwnWord, corrMatrix, fxAdjust, parseOcc, drawdownWord, volWord, volTrend, corrShift, pairGroups, topPairs, bestDiversifier, riskRead, priorityOf, rankByPriority, clusterEvents, scoreEvents, selectEvents, explainRows } from './src/lib.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +25,7 @@ const PUBLIC = path.join(__dirname, 'public');
 const PORT = Number(process.env.PORT || 4173);
 const UA = { 'User-Agent': 'Mozilla/5.0 (oil-basis)' };
 let eiaCheckCache = null;      // /api/eia-check result, refreshed at most once a minute
+const SOURCES = createSourceRegistry();   // compact provider health for /health
 
 // Annual macro snapshot (IMF WEO), refreshed by the scheduled scripts/fetch-macro.mjs job. The
 // IMF API is blocked from this host, so we serve the committed snapshot instead. Read once at
@@ -171,17 +173,20 @@ const YF = process.env.YF_BASE || 'https://query1.finance.yahoo.com/v8/finance/c
 // without a price series. One short retry costs nothing and turns most of those into a normal read.
 async function yahooFetch(url) {
   let last = null;
+  let lastStatus = null;
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const res = await fetch(url, { headers: UA });
-      if (res.ok) return res;
+      if (res.ok) { SOURCES.note('yahoo', true, { status: res.status }); return res; }
+      lastStatus = res.status;
       last = new Error(`yahoo -> ${res.status}`);
-      if (res.status !== 429 && res.status < 500) throw last;
+      if (res.status !== 429 && res.status < 500) break;
     } catch (e) {
       last = e;
     }
     await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
   }
+  SOURCES.note('yahoo', false, { status: lastStatus, error: last?.message || 'fetch failed' });
   throw last;
 }
 async function yahooSeries(symbol, range = '6mo', interval = '1d') {
@@ -327,20 +332,25 @@ async function fredSeries(id, days = 220, { quiet = false } = {}) {
       if (Number.isFinite(n)) out[d] = n;
     }
     if (Object.keys(out).length < 5) throw new Error('too few observations');
+    SOURCES.note('fred', true, { status: res.status });
     return out;
   } catch (e) {
     csvErr = e;
   }
   // Fallback: the series page itself (same data, different edge rule).
+  let pageStatus = null;
   try {
     const res = await fetch(`https://fred.stlouisfed.org/data/${encodeURIComponent(id)}`, { headers: UA, redirect: 'follow' });
+    pageStatus = res.status;
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const html = await res.text();
     const out = fredPageSeries(html, cosd);
     if (Object.keys(out).length < 5) throw new Error('too few observations');
+    SOURCES.note('fred', true, { status: res.status, fallback: 'html' });
     return out;
   } catch (e) {
     if (!quiet && !fredWarned.has(id)) { fredWarned.add(id); console.warn(`[fred] ${id}: ${csvErr.message}; page fallback: ${e.message} — continuing without it`); }
+    SOURCES.note('fred', false, { status: pageStatus, blocked: /403|maintenance|too few/i.test(e.message), error: e.message });
     return {};
   }
 }
@@ -373,6 +383,7 @@ async function treasurySeries(fredId, years = 2) {
         }
       } catch {}
     }
+    SOURCES.note('treasury', Object.keys(out).length > 0, Object.keys(out).length ? { status: 200 } : { error: 'no treasury rows' });
     return out;
   });
 }
@@ -386,7 +397,17 @@ const EIA_DIRECT = 'https://api.eia.gov';
 // "Mozilla/5.0 (oil-basis)" was the whole outage on 20 Dec 2026. A descriptive agent returns 200.
 const EIA_UA = { 'User-Agent': 'oil-market-desk/1.0 (github.com/marlonbenedicttan-dotcom/oil-market-desk)' };
 async function eiaGet(path, params) {
-  return fetch(`${EIA_DIRECT}${path}?${params.toString()}`, { headers: EIA_UA });
+  let res;
+  try {
+    res = await fetch(`${EIA_DIRECT}${path}?${params.toString()}`, { headers: EIA_UA });
+  } catch (e) {
+    SOURCES.note('eia', false, { error: e.message || 'fetch failed' });
+    throw e;
+  }
+  const ct = res.headers.get('content-type') || '';
+  if (res.ok) SOURCES.note('eia', true, { status: res.status });
+  else SOURCES.note('eia', false, { status: res.status, blocked: res.status === 403 && /html/i.test(ct), error: `HTTP ${res.status}` });
+  return res;
 }
 
 // EIA v2 spot prices — needs a free EIA_API_KEY. Returns {} if the key is absent.
@@ -6151,12 +6172,19 @@ const server = http.createServer(async (req, res) => {
       rssMB: Math.round(process.memoryUsage().rss / 1048576),
       warm: process.env.WARM || 'on',
       idx: [!!SEARCH_INDEX, !!PEER_INDEX],
+      sources: SOURCES.snapshot(),
       freshness: REFRESH_LEDGER ? {
         updated: REFRESH_LEDGER.updated,
         totals: REFRESH_LEDGER.totals,
         markets: Object.fromEntries(Object.entries(REFRESH_LEDGER.markets || {}).map(([k, v]) => [k, {
-          companies: v.companies, fresh: v.fresh, repair: v.repair, stale: v.stale, inactive: v.inactive, unknown: v.unknown,
+          companies: v.companies, fresh: v.fresh, repair: v.repair, stale: v.stale, inactive: v.inactive, unknown: v.unknown, noFilings: v.noFilings || 0,
         }])),
+        fundamentals: Object.fromEntries(['stale', 'unknown', 'noFilings'].map((status) => [status,
+          (REFRESH_LEDGER.companies || []).filter((c) => c.status === status).map((c) => ({
+            market: c.market, id: c.id, name: c.name, published: c.published || null,
+            ageDays: c.publishedAgeDays ?? null, reason: c.reason || null,
+          })),
+        ])),
       } : null,
     }));
   }
