@@ -5,12 +5,34 @@
 // assertions are cheap and they fail loudly if one disappears.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const wf = (f) => readFileSync(join(ROOT, '.github', 'workflows', f), 'utf8');
+
+test('every workflow has only valid top-level keys (catches unindented block-scalar text)', () => {
+  const allowed = /^(name|run-name|on|permissions|env|defaults|concurrency|jobs):/;
+  for (const file of readdirSync(join(ROOT, '.github', 'workflows')).filter((f) => f.endsWith('.yml'))) {
+    const lines = wf(file).split('\n');
+    lines.forEach((line, i) => {
+      if (!line || /^\s/.test(line) || line.startsWith('#')) return;
+      assert.match(line, allowed, `${file}:${i + 1} starts at column 0 with non-top-level text: ${line.slice(0, 60)}`);
+    });
+  }
+});
+
+test('the deployment watchdog runs every 30 minutes and updates one durable issue', () => {
+  const y = wf('deployment-watchdog.yml');
+  assert.match(y, /cron: '7,37 \* \* \* \*'/);
+  assert.match(y, /scripts\/deployment-watchdog\.mjs/);
+  assert.match(y, /--state open --search "Deployment watchdog failed in:title"/);
+  assert.match(y, /gh issue edit "\$num"[^\n]*--body-file/);
+  assert.match(y, /gh issue create[^\n]*--title "Deployment watchdog failed"[^\n]*--body-file/);
+  assert.match(y, /gh issue close "\$n"/);
+  assert.match(y, /actions\/upload-artifact@[0-9a-f]{40}/);
+});
 
 test('every market workflow still keeps the history it accumulates', () => {
   const cd = wf('companies-daily.yml');

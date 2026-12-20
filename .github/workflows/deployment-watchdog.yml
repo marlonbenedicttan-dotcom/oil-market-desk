@@ -1,0 +1,88 @@
+name: deployment-watchdog
+
+# Independent of Render and separate from the daily data-freshness job: checks the live site every
+# 30 minutes for a dead process, missing market board, stale quotes, old price dates or empty
+# inventories. The deploy stays untouched; an open issue is the durable alert and is updated in place
+# (never duplicated) while the failure persists. Closes itself on recovery.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: deployment-watchdog
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Check the deployed site
+        id: watchdog
+        continue-on-error: true
+        env:
+          WATCHDOG_REPORT_FILE: watchdog-report.json
+          WATCHDOG_ISSUE_FILE: watchdog-issue.md
+          WATCHDOG_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set +e
+          node scripts/deployment-watchdog.mjs 2>&1 | tee watchdog-report.txt
+          status=${PIPESTATUS[0]}
+          {
+            echo 'report<<WATCHTOWER_WATCHDOG'
+            cat watchdog-report.txt
+            echo 'WATCHTOWER_WATCHDOG'
+          } >> "$GITHUB_OUTPUT"
+          exit "$status"
+      - name: Open or update the deployment issue
+        if: steps.watchdog.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.watchdog.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ ! -s watchdog-issue.md ]; then
+            {
+              echo "Deployment watchdog failed before producing a structured report."
+              echo
+              printf '%s\n' "$REPORT"
+              echo
+              echo "Run: $RUN_URL"
+            } > watchdog-issue.md
+          fi
+          num=$(gh issue list --repo "${{ github.repository }}" --state open --search "Deployment watchdog failed in:title" --json number -q '.[0].number')
+          if [ -n "$num" ]; then
+            gh issue edit "$num" --repo "${{ github.repository }}" --body-file watchdog-issue.md
+            echo "updated issue #$num"
+          else
+            gh issue create --repo "${{ github.repository }}" --title "Deployment watchdog failed" --body-file watchdog-issue.md
+          fi
+      - name: Close the issue when healthy again
+        if: steps.watchdog.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --repo "${{ github.repository }}" --state open --search "Deployment watchdog failed in:title" --json number -q '.[].number'); do
+            gh issue close "$n" --repo "${{ github.repository }}" --comment "Deployment is healthy again at $(date -u +%FT%TZ)."
+          done
+      - name: Keep the job green; the issue is the alert
+        if: steps.watchdog.outcome == 'failure'
+        run: echo 'Deployment watchdog failed; the open issue is the durable alert.'
+      - name: Upload the watchdog report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: deployment-watchdog-report
+          path: |
+            watchdog-report.txt
+            watchdog-report.json
+          if-no-files-found: ignore
