@@ -49,7 +49,10 @@ test('/health exposes compact source health and classified fundamentals without 
   for (const s of Object.values(h.sources)) assert.ok(['unknown', 'healthy', 'degraded', 'blocked', 'down'].includes(s.state));
   assert.doesNotMatch(JSON.stringify(h.sources), /api_key|apiKey|token|secret|password/i);
   assert.ok(h.freshness && h.freshness.fundamentals);
-  for (const k of ['stale', 'unknown', 'noFilings']) assert.ok(Array.isArray(h.freshness.fundamentals[k]), `${k} bucket`);
+  for (const k of ['stale', 'unknown', 'noFilings']) {
+    assert.ok(Array.isArray(h.freshness.fundamentals[k]), `${k} bucket`);
+    assert.equal(h.freshness.fundamentals[k].length, h.freshness.totals[k] || 0, `${k} bucket matches totals`);
+  }
 });
 
 test('serves security headers and the disclosure files', async () => {

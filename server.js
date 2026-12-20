@@ -6180,7 +6180,7 @@ const server = http.createServer(async (req, res) => {
           companies: v.companies, fresh: v.fresh, repair: v.repair, stale: v.stale, inactive: v.inactive, unknown: v.unknown, noFilings: v.noFilings || 0,
         }])),
         fundamentals: Object.fromEntries(['stale', 'unknown', 'noFilings'].map((status) => [status,
-          (REFRESH_LEDGER.companies || []).filter((c) => c.status === status).map((c) => ({
+          (REFRESH_LEDGER.companies || []).filter((c) => c.status === (status === 'noFilings' ? 'no-filings' : status)).map((c) => ({
             market: c.market, id: c.id, name: c.name, published: c.published || null,
             ageDays: c.publishedAgeDays ?? null, reason: c.reason || null,
           })),
