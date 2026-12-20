@@ -7,7 +7,12 @@ name: deployment-watchdog
 on:
   schedule:
     - cron: '7,37 * * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      watch_url:
+        description: 'Optional alternate base URL for testing the alert path; leave blank for production'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -30,6 +35,7 @@ jobs:
         id: watchdog
         continue-on-error: true
         env:
+          WATCH_URL: ${{ inputs.watch_url }}
           WATCHDOG_REPORT_FILE: watchdog-report.json
           WATCHDOG_ISSUE_FILE: watchdog-issue.md
           WATCHDOG_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
