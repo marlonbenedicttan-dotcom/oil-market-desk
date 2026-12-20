@@ -109,6 +109,15 @@ function relAge(iso) {
   return h < 48 ? h + ' h ago' : Math.round(h / 24) + ' d ago';
 }
 const MARKET_REQUEST_MS = 45_000;
+function shortAge(iso) {
+  if (!iso) return '';
+  const mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  if (!Number.isFinite(mins) || mins < 0) return '';
+  if (mins < 1) return 'just now';
+  if (mins < 60) return mins + 'm ago';
+  const h = Math.round(mins / 60);
+  return h < 48 ? h + 'h ago' : Math.round(h / 24) + 'd ago';
+}
 function refreshFailureText(age) {
   return age ? `showing data from ${age} · refresh failed; retrying` : 'refresh failed; retrying';
 }
@@ -118,6 +127,7 @@ function markRefreshFailure() {
   const upd = $('updated');
   if (upd) {
     upd.textContent = text;
+    upd.dataset.short = 'refresh failed';
     upd.title = 'The last refresh failed; showing the last good market data and retrying.';
   }
   const dot = $('fresh');
@@ -129,7 +139,11 @@ function markRefreshFailure() {
 }
 function updateFreshness(iso) {
   const label = relAge(iso);
-  const upd = $('updated'); if (upd) upd.textContent = label ? 'updated ' + label : 'price data —';
+  const upd = $('updated');
+  if (upd) {
+    upd.textContent = label ? 'updated ' + label : 'price data —';
+    upd.dataset.short = label ? 'updated ' + shortAge(iso) : 'price data —';
+  }
   const dot = $('fresh'); if (!dot) return;
   const mins = iso ? (Date.now() - Date.parse(iso)) / 60000 : Infinity;
   dot.className = 'fresh-dot ' + (mins < 5 ? 'ok' : mins < 30 ? 'warn' : 'stale');

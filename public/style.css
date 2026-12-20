@@ -4711,3 +4711,25 @@ body{padding-bottom:27px}
     font-size: 9.5px; overflow: hidden; text-overflow: ellipsis;
   }
 }
+
+/* Mobile freshness label and touch targets (Playwright audit 2026-12-20).
+   Phones hide the long "updated N min ago" text; show a compact short-age label next to the
+   freshness dot instead, and bring the remaining small controls up to a finger-sized 44px. */
+@media (max-width: 640px) {
+  #updated { display: inline; font-size: 0; line-height: 1; }
+  #updated::after {
+    content: attr(data-short);
+    font: 600 9px/1 var(--mono);
+    color: var(--faint);
+    letter-spacing: .01em;
+    white-space: nowrap;
+  }
+  #refresh, #help-open, .theme-toggle { width: 44px; height: 44px; min-width: 44px; padding: 0; }
+  .topbar .tab { min-height: 44px; }
+  .wt-btn { height: 44px; min-height: 44px; padding: 0 14px; display: inline-flex; align-items: center; }
+  .jumpnav a, .macro-nav a, .comm-nav button, .macro-tabs button { min-height: 44px; }
+  #cal-prev, #cal-next { min-width: 44px; min-height: 44px; }
+  .calendar-rail .cal-day { min-height: 44px; }
+  .co-region button, .co-region-fixed, .jp-presets button, .co-views button,
+  .co-ret, .co-ftoggle, .ma-chip, .deal-chip { min-height: 44px; }
+}

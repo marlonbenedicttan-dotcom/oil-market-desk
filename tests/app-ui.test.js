@@ -208,6 +208,8 @@ function loadApp() {
     setBriefPayload: (v) => { briefPayload = v; },
     getHomeIdeaState: () => ({ mode: screenMode, filters: { ...hmScr }, sort: hmScrSort, page: hmScrPage }),
     refreshFailureText,
+    shortAge,
+    updateFreshness,
   };`;
   const ctx = makeContext();
   vm.createContext(ctx);
@@ -219,6 +221,25 @@ test('a failed live refresh explains that the last good data remains visible', (
   const { ui } = loadApp();
   assert.equal(ui.refreshFailureText('4 min ago'), 'showing data from 4 min ago · refresh failed; retrying');
   assert.equal(ui.refreshFailureText(null), 'refresh failed; retrying');
+});
+
+test('mobile freshness label uses a compact short age', () => {
+  const { ui, document } = loadApp();
+  const ago = (mins) => new Date(Date.now() - mins * 60000).toISOString();
+  assert.equal(ui.shortAge(ago(0)), 'just now');
+  assert.equal(ui.shortAge(ago(5)), '5m ago');
+  assert.equal(ui.shortAge(ago(180)), '3h ago');
+  assert.equal(ui.shortAge(ago(60 * 49)), '2d ago');
+  ui.updateFreshness(ago(5));
+  assert.equal(document.getElementById('updated').dataset.short, 'updated 5m ago');
+});
+
+test('the app shell preload and script use the same versioned app.js', () => {
+  const html = fs.readFileSync(path.join(here, '..', 'public', 'index.html'), 'utf8');
+  const pre = /rel="preload" href="app\.js\?v=(\d+)"/.exec(html);
+  const src = /<script src="app\.js\?v=(\d+)"/.exec(html);
+  assert.ok(pre && src, 'versioned app.js preload and script tags exist');
+  assert.equal(pre[1], src[1], 'preload and script versions must match or the browser downloads/executes different builds');
 });
 
 const SEGMENTS = [
