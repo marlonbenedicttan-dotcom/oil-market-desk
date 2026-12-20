@@ -99,26 +99,12 @@ jobs:
           bash scripts/ci-audit.sh node scripts/audit-calculations.mjs
           bash scripts/ci-audit.sh node scripts/audit-deep.mjs
           bash scripts/ci-audit.sh node scripts/audit-universe.mjs
-      - name: Korea (DART, optional)
-        continue-on-error: true
-        # Optional, but not allowed to eat the job's clock: without a cap this step hung for hours
-        # and the job timeout cancelled the whole weekly rebuild before it could commit. A normal
-        # Korea pass takes ~85 min; 120 leaves room, and a hung run is cut and the commit proceeds.
-        timeout-minutes: 120
-        env:
-          DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: |
-          if [ -z "$DART_API_KEY" ]; then echo 'no DART key — skipping Korea'; exit 0; fi
-          node scripts/refresh-korea-universe.mjs
-          node scripts/refresh-korea-shares.mjs
-          node scripts/refresh-korea-quarters.mjs
-          node scripts/build-korea.mjs --years=5
       - name: Re-apply recorded restatements
         run: |
           node scripts/apply-restatements.mjs
           node scripts/derive-companies.mjs
       - name: Rebuild the chart store after the final merge
-        run: node scripts/build-chart-store.mjs us jp kr
+        run: node scripts/build-chart-store.mjs us jp
 
       - name: Test the data before publishing
         run: |
@@ -140,7 +126,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
-          git add data/companies.json data/us-profiles.json data/valuation.json data/events.json data/reconciliation.json data/invariants.json data/snapshot.json data/us-charts.json data/audit-markets.json data/korea.json data/korea-list.json data/korea-universe.json data/korea-companies data/charts
+          git add data/companies.json data/us-profiles.json data/valuation.json data/events.json data/reconciliation.json data/invariants.json data/snapshot.json data/us-charts.json data/audit-markets.json data/charts/us.ndjson data/charts/us.idx.json data/charts/jp.ndjson data/charts/jp.idx.json
           if git diff --staged --quiet; then
             echo 'no data change'
           else

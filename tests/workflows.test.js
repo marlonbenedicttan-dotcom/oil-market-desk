@@ -36,14 +36,14 @@ test('the deployment watchdog runs every 30 minutes and updates one durable issu
 
 test('every market workflow still keeps the history it accumulates', () => {
   const cd = wf('companies-daily.yml');
-  assert.match(cd, /merge-history\.mjs kr/, 'companies-daily no longer keeps Korean periods');
   assert.match(cd, /merge-history\.mjs us/, 'companies-daily no longer keeps US quarters');
   assert.match(wf('companies-weekly.yml'), /merge-history\.mjs us/, 'companies-weekly no longer keeps US quarters');
-  assert.match(cd, /merge-series\.mjs us kr/, 'companies-daily no longer keeps US/Korea sessions');
+  assert.match(cd, /merge-series\.mjs us\b/, 'companies-daily no longer keeps US sessions');
+  assert.doesNotMatch(cd, /merge-history\.mjs kr|merge-series\.mjs us kr/, 'companies-daily should not own Korea history');
   assert.match(wf('japan-daily.yml'), /merge-history\.mjs jp/, 'japan-daily no longer keeps Japanese periods');
   assert.match(wf('japan-daily.yml'), /merge-series\.mjs jp/, 'japan-daily no longer keeps Japanese sessions');
 
-  for (const [file, id] of [['japan-daily.yml', 'jp'], ['taiwan-daily.yml', 'tw'], ['hongkong-daily.yml', 'hk'], ['australia-daily.yml', 'au'], ['india-daily.yml', 'in'], ['indonesia-daily.yml', 'id'], ['brazil-daily.yml', 'br'], ['south-africa-daily.yml', 'za']]) {
+  for (const [file, id] of [['japan-daily.yml', 'jp'], ['taiwan-daily.yml', 'tw'], ['hongkong-daily.yml', 'hk'], ['australia-daily.yml', 'au'], ['india-daily.yml', 'in'], ['indonesia-daily.yml', 'id'], ['brazil-daily.yml', 'br'], ['south-africa-daily.yml', 'za'], ['korea-daily.yml', 'kr']]) {
     const y = wf(file);
     assert.match(y, new RegExp(`merge-history\\.mjs ${id}`), `${file} no longer keeps filed periods`);
     assert.match(y, new RegExp(`merge-series\\.mjs ${id}`), `${file} no longer keeps traded sessions`);
@@ -60,7 +60,7 @@ test('the all-markets audit covers Indonesia, Brazil and South Africa deep, and 
 
 test('the new-listing profile fetchers are still wired and capped', () => {
   assert.match(wf('japan-daily.yml'), /fetch-japan-profiles\.mjs --limit=25/, 'Japan new listings would never get a profile');
-  assert.match(wf('companies-daily.yml'), /fetch-korea-descriptions\.mjs --only-missing --limit=25/, 'Korea new listings would never get a description');
+  assert.match(wf('korea-daily.yml'), /fetch-korea-descriptions\.mjs --only-missing --limit=25/, 'Korea new listings would never get a description');
 });
 
 test('both daily workflows refresh and audit the off-index names', () => {
@@ -141,7 +141,7 @@ test('Render runs native Node and waits for the checks before deploying', () => 
 });
 
 test('checkout does not preload a repo script before the repo exists', () => {
-  for (const f of ['companies-daily.yml', 'companies-weekly.yml']) {
+  for (const f of ['companies-daily.yml', 'companies-weekly.yml', 'korea-daily.yml']) {
     const y = wf(f);
     assert.match(y, /actions\/checkout@[0-9a-f]{40}(?: # v5)?[\s\S]{0,300}?NODE_OPTIONS: ''/, `${f} would fail in checkout with ERR_MODULE_NOT_FOUND`);
   }
@@ -155,19 +155,30 @@ test('API tests are advisory and outside the data gate', () => {
 });
 
 test('the Korea list artifact is rebuilt after the history merge', () => {
-  const cd = wf('companies-daily.yml');
-  assert.match(cd, /Keep every filed period[\s\S]*Rebuild the compact Korea list after the merge/,
-    'companies-daily would publish a korea-list.json that predates the merged growth fields');
+  const k = wf('korea-daily.yml');
+  assert.match(k, /Keep every filed period[\s\S]*Rebuild the compact Korea list after the merge/,
+    'korea-daily would publish a korea-list.json that predates the merged growth fields');
+});
+
+test('Korea owns its own workflow and is staged out of US publication', () => {
+  const k = wf('korea-daily.yml');
+  assert.match(k, /group: korea-daily/, 'korea-daily lost its dedicated concurrency group');
+  assert.match(k, /git add [^\n]*data\/korea\.json[^\n]*data\/charts\/kr\.ndjson/, 'korea-daily does not stage its own artifacts');
+  for (const f of ['companies-daily.yml', 'companies-weekly.yml']) {
+    assert.doesNotMatch(wf(f), /DART_API_KEY|scripts\/(?:refresh|build)-korea|scripts\/attach-korea-descriptions|data\/korea\.json|data\/korea-companies|data\/charts\/kr/,
+      `${f} still touches Korean data or DART`);
+  }
 });
 
 test('the public repo is scanned for pasted keys before tests', () => {
   assert.match(wf('test.yml'), /npm run check:secrets/, 'the test workflow no longer scans tracked files for secrets');
 });
 
-test('a DART outage cannot fail the company rebuilds', () => {
+test('a DART outage cannot fail the Korea workflow', () => {
+  const k = wf('korea-daily.yml');
+  assert.match(k, /- name: Korea \(DART, optional\)\n\s+continue-on-error: true/, 'korea-daily would fail the whole run on a DART timeout');
   for (const f of ['companies-daily.yml', 'companies-weekly.yml']) {
-    assert.match(wf(f), /- name: Korea \(DART, optional\)\n\s+continue-on-error: true/,
-      `${f} would fail the whole run on a DART timeout`);
+    assert.doesNotMatch(wf(f), /DART_API_KEY|Korean \(DART/, `${f} still contains an inline Korea pass`);
   }
 });
 
@@ -177,7 +188,7 @@ test('data failures defer while code failures block', () => {
   const refreshes = [
     'australia-daily.yml', 'brazil-daily.yml', 'companies-daily.yml', 'companies-weekly.yml',
     'filings-watch.yml', 'hongkong-daily.yml', 'india-daily.yml', 'indonesia-daily.yml',
-    'japan-daily.yml', 'macro-snapshot.yml', 'south-africa-daily.yml', 'taiwan-daily.yml',
+    'japan-daily.yml', 'korea-daily.yml', 'macro-snapshot.yml', 'south-africa-daily.yml', 'taiwan-daily.yml',
   ];
   for (const file of refreshes) {
     assert.match(wf(file), /if ! npm run test:data; then[\s\S]{0,400}git checkout -- data\/[\s\S]{0,200}exit 0/,

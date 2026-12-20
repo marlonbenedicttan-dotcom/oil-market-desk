@@ -1,0 +1,91 @@
+name: korea-daily
+
+# Korea's DART refresh runs in its own workflow and commits only Korean artifacts. The US rebuild
+# (companies-daily) and the weekly rebuild no longer wait on DART, so an optional slow or failing
+# Korean source can never delay or block another market's publication.
+on:
+  schedule:
+    # 08:00 UTC Tue–Sat: after the Seoul close, so Korea publishes the same-day close.
+    - cron: '0 8 * * 2-6'
+  workflow_dispatch: {}
+
+concurrency:
+  group: korea-daily
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      DEFER_GUARD: "data/korea.json:48"
+      NODE_OPTIONS: '--import=./scripts/fetch-timeout.mjs'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        env:
+          NODE_OPTIONS: ''
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Cache DART responses
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: data/cache/dart
+          key: dart-cache-${{ github.run_id }}
+          restore-keys: dart-cache-
+      - name: Korea (DART, optional)
+        continue-on-error: true
+        # Cap the optional Korea pass (normally ~85 min) so a hung DART request cannot eat the rest
+        # of the job budget. Saturday also refreshes the KOSPI universe (a weekly cadence).
+        timeout-minutes: 120
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: |
+          if [ -z "$DART_API_KEY" ]; then echo 'no DART key — skipping Korea'; exit 0; fi
+          if [ "$(date -u +%u)" = "6" ]; then node scripts/refresh-korea-universe.mjs; fi
+          node scripts/refresh-korea-shares.mjs
+          node scripts/refresh-korea-quarters.mjs
+          node scripts/build-korea.mjs --years=5
+          node scripts/fetch-korea-descriptions.mjs --only-missing --limit=25 || echo 'new-listing descriptions: source unavailable, retry tomorrow'
+          node scripts/attach-korea-descriptions.mjs
+          node scripts/build-korea-list.mjs
+          node scripts/build-company-details.mjs kr
+      - name: Keep every filed period
+        run: node scripts/merge-history.mjs kr
+      - name: Keep every traded session
+        run: node scripts/merge-series.mjs kr
+      - name: Rebuild the compact Korea list after the merge
+        run: node scripts/build-korea-list.mjs
+      - name: Rebuild the Korea chart store after the final merge
+        run: node scripts/build-chart-store.mjs kr
+      - name: Test the data before publishing
+        run: |
+          npm run check:boot
+          if ! npm run test:data; then
+            echo "::warning::data tests failed — keeping the previous dataset; the next run retries"
+            git checkout -- data/ || true
+            node scripts/defer-guard.mjs $DEFER_GUARD
+            exit 0
+          fi
+          git checkout -- data/deals-store.json 2>/dev/null || true
+      - name: Commit if changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add data/korea.json data/korea-list.json data/korea-universe.json data/korea-companies data/korea-profiles.json data/charts/kr.ndjson data/charts/kr.idx.json
+          if git diff --staged --quiet; then
+            echo 'no data change'
+          else
+            git commit -m "chore: daily Korea refresh ($(date -u +%Y-%m-%d))"
+            pushed=0
+            for i in 1 2 3 4 5; do
+              if git pull --rebase --autostash -X theirs origin main && git push; then pushed=1; break; fi
+              echo "push rejected (attempt $i) — rebasing and retrying"; sleep $((i * 5))
+            done
+            [ "$pushed" = "1" ] || { echo 'could not push after 5 attempts'; exit 1; }
+          fi
