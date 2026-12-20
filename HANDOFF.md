@@ -4598,3 +4598,32 @@ second free service, and never "keep it warm" around the clock.
 - **Diagnostics kept**: `/api/eia-check` (status, EIA error code, JSON-vs-HTML, key shape, snapshot coverage)
   and `?fred=<id>` to probe FRED from the deployed host. The Worker `/eia` proxy was removed — unnecessary once
   the UA was right.
+
+## Live data reliability hardening and 14-day observation start (2026-12-20)
+
+- **Browser refresh**: `/api/market` stays network-first; the visible-tab timer requests a fresh board
+  every 60 s. Requests now have a 45 s deadline, and a failed refresh leaves the last good board on
+  screen while the header says `showing data from … · refresh failed; retrying`. The cached-panel SWR
+  path returns the live response when the server answers within 900 ms, so the 10-minute auto-refresh
+  no longer paints the previous cycle's copy. `npm test` covers the failure wording; a clean-profile
+  Chrome CDP run showed `/api/market` requested again after 60 s and the header advancing.
+- **Freshness contract**: `config/freshness-policy.json` now owns every dataset's build limit, price
+  row rule, company-audit limits and live-feed limits. `scripts/check-freshness.mjs` and
+  `scripts/audit-freshness.mjs` read it; the stale issue body is generated from the same policy plus
+  the exact failed rows and run URL. A dead deployment is a failure, not a skipped check; blocked
+  optional feeds report `DEGRA` without turning every required dataset red.
+- **Deployment watchdog**: `.github/workflows/deployment-watchdog.yml` runs every 30 minutes and
+  checks `/health`, `/api/market` (freshness, coverage, newest price date) and `/api/inventories`
+  (five series + gas storage). `scripts/deployment-watchdog.mjs` / `src/watchdog.js` never print keys
+  or raw upstream bodies. One open issue titled `Deployment watchdog failed` is created, edited in
+  place on repeat failures, and closed automatically on recovery. Alert path tested with an
+  unreachable dispatch URL: issue #11 opened, a second failure updated #11 without duplicating it, and
+  the next healthy run closed it (2026-12-20 04:06 UTC).
+- **Freshness issue**: the alert workflow had an unindented heredoc body that made the YAML invalid;
+  fixed and validated. `tests/workflows.test.js` now guards top-level workflow keys and the watchdog
+  contract. Both `data-freshness` and `eia-weekly` manual runs succeeded after the EIA User-Agent fix;
+  `/api/eia-check` reports `200`, JSON, key accepted, and 319 weekly observations for each series.
+- **Observation period**: started 2026-12-20 04:00 UTC; ends 2027-01-03 04:00 UTC. Active monitors:
+  the 30-minute deployment watchdog, the daily `data-freshness` check, `eia-weekly`, and the scheduled
+  market refreshes. `npm test` is green at 660 tests. Remaining lower-priority items: expose precise
+  EIA-vs-FRED provenance in API labels and split the optional Korea job into its own workflow owner.
