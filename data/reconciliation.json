@@ -1,13 +1,13 @@
 {
- "generated": "2026-12-21T00:30:00.564Z",
+ "generated": "2026-12-22T02:56:50.179Z",
  "summary": {
-  "usable": 1418,
+  "usable": 1417,
   "match": 97,
-  "close": 707,
+  "close": 706,
   "diverge": 563,
   "diverge-immaterial": 31,
   "definition": 20,
-  "period-mismatch": 70,
+  "period-mismatch": 71,
   "no-nasdaq-data": 18
  },
  "companies": [
@@ -17135,12 +17135,12 @@
    "ticker": "A",
    "sector": "Industrials",
    "period": "10/31/2025",
-   "sameYear": true,
+   "sameYear": false,
    "our": {
     "revenue": 6948000000,
-    "netIncome": 1303000000,
-    "assets": 13967000000,
-    "equity": 7363000000,
+    "netIncome": 1457000000,
+    "assets": 14353000000,
+    "equity": 7806000000,
     "marketCap": 52038427871,
     "price": 184.58,
     "shares": 283498871
@@ -17153,18 +17153,18 @@
    },
    "diff": {
     "revenue": 0,
-    "netIncome": 0,
-    "assets": 0.08878069735805828,
-    "equity": 0.0844764362352302
+    "netIncome": 0.10569663692518874,
+    "assets": 0.11328642095729116,
+    "equity": 0.13643351268255188
    },
    "abs": {
     "revenue": 6948000000,
-    "netIncome": 1303000000,
-    "assets": 1240000000,
-    "equity": 622000000
+    "netIncome": 1457000000,
+    "assets": 1626000000,
+    "equity": 1065000000
    },
-   "worst": 0.08878069735805828,
-   "status": "close"
+   "worst": null,
+   "status": "period-mismatch"
   },
   {
    "ticker": "WY",
