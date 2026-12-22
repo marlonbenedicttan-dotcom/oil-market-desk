@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-22T03:00:23.035Z",
+ "checked": "2026-12-22T16:21:04.414Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 11,
+     "count": 24,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 11,
+   "warn": 24,
    "examples": {
     "market cap vs price × shares": [
-     "CRM (8.4%)",
-     "CBRE (9.7%)",
-     "ABG (-8.4%)",
-     "OVV (8.1%)",
-     "PATH (8.6%)",
-     "COLL (8.0%)",
-     "ADC (8.4%)",
-     "LSCC (-8.4%)"
+     "GM (-8.6%)",
+     "ORCL (-8.3%)",
+     "COP (10.1%)",
+     "CBRE (10.1%)",
+     "SNPS (-8.6%)",
+     "LYFT (9.4%)",
+     "CDNS (-8.7%)",
+     "CCI (8.0%)"
     ]
    },
    "coverage": {
@@ -91,7 +91,7 @@
   },
   "japan": {
    "name": "Japan",
-   "rows": 1543,
+   "rows": 1544,
    "checks": [
     {
      "check": "JPX PER × EPS = price",
@@ -163,12 +163,12 @@
     ]
    },
    "coverage": {
-    "companies": 1543,
-    "marketCap": 1543,
-    "pe": 1483,
-    "pb": 1539,
-    "roe": 1533,
-    "jpxRatio": 1455
+    "companies": 1544,
+    "marketCap": 1544,
+    "pe": 1484,
+    "pb": 1540,
+    "roe": 1534,
+    "jpxRatio": 1456
    }
   },
   "korea": {
@@ -257,5 +257,5 @@
   }
  },
  "failures": 0,
- "warnings": 272
+ "warnings": 285
 }

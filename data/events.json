@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T15:01:28.286Z",
+ "updated": "2026-12-22T16:21:02.067Z",
  "events": [
   {
    "date": "2026-12-24",
@@ -55,17 +55,6 @@
    "basis": "expected",
    "weight": 0.005489,
    "days": 6
-  },
-  {
-   "date": "2026-12-30",
-   "kind": "earnings",
-   "ticker": "KMX",
-   "name": "CARMAX INC",
-   "label": "KMX · quarterly report expected",
-   "detail": "period ends 2026-11-30 · filed 30 days after quarter end, historically",
-   "basis": "expected",
-   "weight": 0.012917,
-   "days": 7
   },
   {
    "date": "2026-12-30",
@@ -16467,6 +16456,17 @@
    "basis": "expected",
    "weight": 0.068342,
    "days": 89
+  },
+  {
+   "date": "2027-03-23",
+   "kind": "earnings",
+   "ticker": "KMX",
+   "name": "CARMAX INC",
+   "label": "KMX · quarterly report expected",
+   "detail": "period ends 2027-03-01 · filed 22 days after quarter end, historically",
+   "basis": "expected",
+   "weight": 0.012917,
+   "days": 90
   },
   {
    "date": "2027-03-23",
