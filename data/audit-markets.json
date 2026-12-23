@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-23T03:04:48.609Z",
+ "checked": "2026-12-23T16:19:07.121Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 24,
+     "count": 10,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 24,
+   "warn": 10,
    "examples": {
     "market cap vs price × shares": [
-     "GM (-8.6%)",
-     "ORCL (-8.3%)",
-     "COP (10.1%)",
-     "CBRE (10.1%)",
-     "SNPS (-8.6%)",
-     "LYFT (9.4%)",
-     "CDNS (-8.7%)",
-     "CCI (8.0%)"
+     "CBRE (9.8%)",
+     "DXC (-8.6%)",
+     "CCI (8.5%)",
+     "ANIP (8.5%)",
+     "ADC (9.1%)",
+     "MXL (10.4%)",
+     "SEZL (-8.3%)",
+     "XEL (9.2%)"
     ]
    },
    "coverage": {
@@ -108,7 +108,7 @@
     {
      "check": "P/B vs the filing’s equity",
      "severity": "warn",
-     "count": 0,
+     "count": 1,
      "detail": "JPX values equity at a later filing date"
     },
     {
@@ -149,8 +149,11 @@
     }
    ],
    "fail": 0,
-   "warn": 28,
+   "warn": 29,
    "examples": {
+    "P/B vs the filing’s equity": [
+     "47220 (6.3%)"
+    ],
     "ROE sign disagrees with the fiscal-year profit": [
      "45020 (ROE 0.6% vs NP $-152.39B)",
      "67230 (ROE 23.6% vs NP $-51.76B)",
@@ -168,7 +171,7 @@
     "pe": 1484,
     "pb": 1540,
     "roe": 1534,
-    "jpxRatio": 1456
+    "jpxRatio": 1455
    }
   },
   "korea": {
@@ -180,12 +183,6 @@
      "severity": "fail",
      "count": 0,
      "detail": "The cap must reproduce from the published count"
-    },
-    {
-     "check": "market cap vs Naver",
-     "severity": "warn",
-     "count": 1,
-     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
     },
     {
      "check": "market cap vs Naver",
@@ -237,11 +234,8 @@
     }
    ],
    "fail": 0,
-   "warn": 234,
+   "warn": 233,
    "examples": {
-    "market cap vs Naver": [
-     "—"
-    ],
     "share count differs from the filing": [
      "207940 (filing 46,239,518 → listed 48,560,970)",
      "032830 (filing 179,574,779 → listed 200,000,000)",
@@ -261,10 +255,10 @@
     "peFY": 92,
     "pb": 725,
     "roe": 723,
-    "naverMatched": 0
+    "naverMatched": 729
    }
   }
  },
  "failures": 0,
- "warnings": 286
+ "warnings": 272
 }
