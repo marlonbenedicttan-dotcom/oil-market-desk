@@ -1,7 +1,7 @@
 {
-  "checked": "2026-12-20T01:19:45.974Z",
-  "ok": true,
-  "durationMs": 1323265,
+  "checked": "2026-12-23T02:46:27.074Z",
+  "ok": false,
+  "durationMs": 1303975,
   "steps": [
     {
       "market": "US",
@@ -10,7 +10,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 192
+      "ms": 149
     },
     {
       "market": "US",
@@ -19,7 +19,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 197
+      "ms": 156
     },
     {
       "market": "US",
@@ -28,7 +28,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 185
+      "ms": 150
     },
     {
       "market": "US",
@@ -37,7 +37,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 176
+      "ms": 144
     },
     {
       "market": "US",
@@ -46,7 +46,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 38
+      "ms": 33
     },
     {
       "market": "US",
@@ -55,7 +55,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 188
+      "ms": 147
     },
     {
       "market": "US",
@@ -64,7 +64,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 1034197
+      "ms": 1031555
     },
     {
       "market": "US",
@@ -73,7 +73,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 361
+      "ms": 244
     },
     {
       "market": "US",
@@ -82,16 +82,16 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 264
+      "ms": 200
     },
     {
       "market": "US",
       "script": "audit-off-index.mjs",
       "args": [],
-      "status": 0,
+      "status": 1,
       "signal": null,
-      "ok": true,
-      "ms": 63069
+      "ok": false,
+      "ms": 68274
     },
     {
       "market": "US / JP / KR",
@@ -100,7 +100,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 920
+      "ms": 551
     },
     {
       "market": "TW",
@@ -109,7 +109,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 101215
+      "ms": 72751
     },
     {
       "market": "TW",
@@ -118,7 +118,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 172
+      "ms": 141
     },
     {
       "market": "HK",
@@ -127,7 +127,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 36066
+      "ms": 26254
     },
     {
       "market": "HK",
@@ -138,7 +138,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 306
+      "ms": 249
     },
     {
       "market": "AU",
@@ -147,7 +147,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 51234
+      "ms": 37402
     },
     {
       "market": "AU",
@@ -158,7 +158,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 237
+      "ms": 189
     },
     {
       "market": "IN",
@@ -167,7 +167,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 89
+      "ms": 70
     },
     {
       "market": "IN",
@@ -178,7 +178,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 175
+      "ms": 142
     },
     {
       "market": "ID",
@@ -187,7 +187,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 123
+      "ms": 101
     },
     {
       "market": "ID",
@@ -196,7 +196,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 438
+      "ms": 349
     },
     {
       "market": "ID",
@@ -207,7 +207,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 175
+      "ms": 143
     },
     {
       "market": "BR",
@@ -216,7 +216,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 61
+      "ms": 50
     },
     {
       "market": "BR",
@@ -225,7 +225,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 190
+      "ms": 151
     },
     {
       "market": "BR",
@@ -236,7 +236,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 92
+      "ms": 73
     },
     {
       "market": "ZA",
@@ -245,7 +245,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 53
+      "ms": 42
     },
     {
       "market": "ZA",
@@ -254,7 +254,7 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 84
+      "ms": 66
     },
     {
       "market": "ZA",
@@ -265,17 +265,20 @@
       "status": 0,
       "signal": null,
       "ok": true,
-      "ms": 87
+      "ms": 71
     },
     {
       "market": "ALL",
       "script": "check-freshness.mjs",
       "args": [],
-      "status": 0,
+      "status": 1,
       "signal": null,
-      "ok": true,
-      "ms": 32680
+      "ok": false,
+      "ms": 64123
     }
   ],
-  "failures": []
+  "failures": [
+    "US · audit-off-index.mjs exited 1",
+    "ALL · check-freshness.mjs exited 1"
+  ]
 }
