@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "note": "KOSPI universe from DART: corp_cls Y, with share counts. Committed so CI does not rescan 4,000 filers.",
  "companies": [
   {
@@ -14,7 +14,7 @@
   {
    "code": "00112378",
    "ticker": "000040",
-   "name": "KR모터스",
+   "name": "다이나맥",
    "nameEn": "KR MOTORS CO LTD",
    "industry": "319",
    "shares": 86363576,
@@ -7201,15 +7201,6 @@
    "industry": "642",
    "shares": null,
    "sharesIssued": null
-  },
-  {
-   "code": "01180118",
-   "ticker": "417310",
-   "name": "코람코더원리츠",
-   "nameEn": "KORAMCO THE ONE REIT",
-   "industry": "68112",
-   "shares": 40400000,
-   "sharesIssued": 40400000
   },
   {
    "code": "01622720",
