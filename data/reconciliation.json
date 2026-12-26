@@ -1,11 +1,11 @@
 {
- "generated": "2026-12-25T16:00:19.119Z",
+ "generated": "2026-12-26T01:20:50.826Z",
  "summary": {
   "usable": 1417,
   "match": 97,
-  "close": 706,
+  "close": 707,
   "diverge": 563,
-  "diverge-immaterial": 31,
+  "diverge-immaterial": 30,
   "definition": 20,
   "period-mismatch": 71,
   "no-nasdaq-data": 18
@@ -47293,8 +47293,8 @@
    "our": {
     "revenue": 365304000,
     "netIncome": 27831000,
-    "assets": 406842000,
-    "equity": -112402000,
+    "assets": 441804000,
+    "equity": -95090000,
     "marketCap": 1356707571,
     "price": 38.2,
     "shares": 37711167
@@ -47308,17 +47308,17 @@
    "diff": {
     "revenue": 0,
     "netIncome": 0,
-    "assets": 0.01933645724864052,
-    "equity": 0.15033540328463907
+    "assets": 0.060977265936931306,
+    "equity": 0.004334896967666276
    },
    "abs": {
     "revenue": 365304000,
     "netIncome": 27831000,
-    "assets": 8022000,
-    "equity": 16898000
+    "assets": 26940000,
+    "equity": 414000
    },
-   "worst": 0.15033540328463907,
-   "status": "diverge-immaterial"
+   "worst": 0.060977265936931306,
+   "status": "close"
   },
   {
    "ticker": "PI",

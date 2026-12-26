@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-25T16:12:20.379Z",
+ "checked": "2026-12-26T01:24:15.812Z",
  "markets": {
   "us": {
    "name": "US",
@@ -90,7 +90,7 @@
   },
   "japan": {
    "name": "Japan",
-   "rows": 1544,
+   "rows": 1541,
    "checks": [
     {
      "check": "JPX PER × EPS = price",
@@ -151,7 +151,7 @@
    "warn": 29,
    "examples": {
     "P/B vs the filing’s equity": [
-     "47220 (6.3%)"
+     "74470 (-6.6%)"
     ],
     "ROE sign disagrees with the fiscal-year profit": [
      "45020 (ROE 0.6% vs NP $-152.39B)",
@@ -165,12 +165,12 @@
     ]
    },
    "coverage": {
-    "companies": 1544,
-    "marketCap": 1544,
-    "pe": 1484,
-    "pb": 1540,
-    "roe": 1534,
-    "jpxRatio": 1455
+    "companies": 1541,
+    "marketCap": 1541,
+    "pe": 1482,
+    "pb": 1537,
+    "roe": 1531,
+    "jpxRatio": 1454
    }
   },
   "korea": {
