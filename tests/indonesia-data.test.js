@@ -200,6 +200,6 @@ t('trading-quality flags are consistent', () => {
   }
   assert.ok(ind.audit.noRecentTrading > 0, 'no no-trade flag');
   assert.ok(ind.audit.shortHistory > 0, 'no short-history flag');
-  assert.ok(ind.audit.ttmStale > 0, 'no stale-TTM flag');
+  assert.equal(ind.audit.ttmStale, ind.companies.filter((c) => c.ttmStale).length, 'audit.ttmStale does not match the flagged rows');
   assert.ok(ind.audit.thinTrading > 0, 'no thin-trading flag');
 });

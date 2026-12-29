@@ -2,7 +2,7 @@
 //
 //   node scripts/merge-brazil-bdrs.mjs
 //
-// The domestic build remains the source for the 303 domestic companies and all domestic aggregates.
+// The domestic build remains the source for the domestic companies and all domestic aggregates.
 // BDRs are appended as a separate lens: global company caps, underlying statements and BDR prices.
 // They are excluded from totalCap, sector medians, breadth and the domestic trading-quality counts.
 

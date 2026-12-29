@@ -132,6 +132,19 @@ test('every company has a sector, a report currency and a class label', () => {
   }
 });
 
+test('no company ships a statement older than 450 days', () => {
+  const session = new Date(br.session);
+  for (const c of br.companies) {
+    if (c.bdr) continue;
+    const end = c.reports?.ttmEnd || c.reports?.latestEnd;
+    if (!end) continue;
+    assert.ok((session - new Date(end)) / 864e5 <= 450, `${c.code}: statement ${end} is current`);
+  }
+  assert.ok(Array.isArray(br.audit?.staleCodes), 'the excluded stale names are listed');
+  const staleSet = new Set(br.audit.staleCodes.map((x) => x.code));
+  for (const c of br.companies) assert.ok(!staleSet.has(c.code), `${c.code}: stale-excluded company is still published`);
+});
+
 test('the trading-quality flags are consistent', () => {
   for (const c of br.companies) {
     if (c.noRecentTrading) {

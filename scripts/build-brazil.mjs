@@ -363,6 +363,7 @@ function quartersOf(html) {
   }));
 }
 
+let prevStale = new Map();
 if (!SKIP_FIN) {
   console.log('financials…'); let done = 0, miss = 0;
   await pool(universe, Number(arg('fin-workers', SKIP_PRICES ? 6 : 2)) || (SKIP_PRICES ? 6 : 2), async (c) => {
@@ -394,11 +395,15 @@ if (!SKIP_FIN) {
   });
   console.log(`  ${universe.length - miss} with statements · ${miss} missing`);
 } else {
-  const prevBy = new Map(((readJson(OUT) || {}).companies || []).map((c) => [c.code, c]));
   const prevDoc = readJson(OUT) || {};
+  const prevBy = new Map((prevDoc.companies || []).map((c) => [c.code, c]));
+  // The cached-pass rebuild reads OUT from the fresh pass of this same workflow. Companies that pass
+  // excluded as stale have no row there, so without carrying its staleCodes they would look like
+  // missing companies and merge-market-refresh would publish them again (GPAR3/AGXY3 on 29 Dec 2026).
+  prevStale = new Map(((prevDoc.audit && prevDoc.audit.staleCodes) || []).map((x) => [x.code, x.end || null]));
   for (const c of universe) {
     const p = prevBy.get(c.code);
-    if (!p) { c.noPrev = true; continue; }
+    if (!p) { c.noPrev = true; if (prevStale.has(c.code)) c.stale = true; continue; }
     c.ttm = (p.reports && p.reports.ttm) || null;
     c.latest = (p.reports && p.reports.latest) || {};
     c.annual = (p.reports && p.reports.annual) || [];
@@ -447,6 +452,7 @@ for (const c of universe) {
   if (c.noRecentTrading) { c.chg1d = null; c.chg6m = null; c.chgYtd = null; }
 }
 const stale = universe.filter((c) => {
+  if (c.stale) return true;
   const end = lastEndOf(c);
   return end && (Date.parse(SESSION_DATE) - Date.parse(end)) / DAY > STALE_DAYS;
 });
@@ -634,7 +640,7 @@ const audit = {
   noCoveredClass: noClass.slice(0, 40),
   throttled: throttled.length,
   stale: stale.length,
-  staleCodes: stale.map((c) => ({ code: c.code, name: c.name, end: lastEndOf(c) })),
+  staleCodes: stale.map((c) => ({ code: c.code, name: c.name, end: lastEndOf(c) || prevStale.get(c.code) || null })),
   broken: broken.length,
   brokenCodes: broken.map((c) => ({ code: c.code, name: c.name })),
   sectors: market.sectors.length,
