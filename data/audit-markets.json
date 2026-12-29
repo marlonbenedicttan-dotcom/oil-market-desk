@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-29T04:00:59.380Z",
+ "checked": "2026-12-29T16:52:27.780Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 7,
+     "count": 13,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,16 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 7,
+   "warn": 13,
    "examples": {
     "market cap vs price × shares": [
-     "CRM (8.4%)",
-     "CBRE (9.7%)",
-     "PATH (8.6%)",
-     "ADC (8.4%)",
-     "XEL (9.0%)",
-     "FFBC (9.4%)",
-     "NLY (9.7%)"
+     "COP (8.2%)",
+     "CBRE (9.3%)",
+     "PBF (10.5%)",
+     "FIVE (8.4%)",
+     "HOOD (-8.3%)",
+     "GEO (8.8%)",
+     "NOG (8.1%)",
+     "HL (-8.3%)"
     ]
    },
    "coverage": {
@@ -269,5 +270,5 @@
   }
  },
  "failures": 20,
- "warnings": 634
+ "warnings": 640
 }
