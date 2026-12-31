@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-31T02:06:36.763Z",
+ "checked": "2026-12-31T16:41:39.481Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 11,
+     "count": 12,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 11,
+   "warn": 12,
    "examples": {
     "market cap vs price × shares": [
-     "CRM (8.6%)",
-     "CBRE (8.6%)",
-     "ULTA (-8.4%)",
-     "HOOD (-8.7%)",
-     "PATH (9.8%)",
-     "BJRI (9.3%)",
-     "CVLT (10.5%)",
-     "TENB (9.9%)"
+     "ORCL (-8.4%)",
+     "CBRE (8.2%)",
+     "PBF (10.2%)",
+     "SKYW (-8.6%)",
+     "EFOR (-8.2%)",
+     "FMC (11.0%)",
+     "FTRE (-8.3%)",
+     "EXTR (-8.2%)"
     ]
    },
    "coverage": {
@@ -267,5 +267,5 @@
   }
  },
  "failures": 20,
- "warnings": 638
+ "warnings": 639
 }
