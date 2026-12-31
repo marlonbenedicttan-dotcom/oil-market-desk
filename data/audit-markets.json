@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-30T16:32:52.147Z",
+ "checked": "2026-12-31T02:06:36.763Z",
  "markets": {
   "us": {
    "name": "US",
@@ -91,7 +91,7 @@
   },
   "japan": {
    "name": "Japan",
-   "rows": 1541,
+   "rows": 1540,
    "checks": [
     {
      "check": "JPX PER × EPS = price",
@@ -163,12 +163,12 @@
     ]
    },
    "coverage": {
-    "companies": 1541,
-    "marketCap": 1541,
-    "pe": 1482,
-    "pb": 1537,
-    "roe": 1531,
-    "jpxRatio": 1454
+    "companies": 1540,
+    "marketCap": 1540,
+    "pe": 1481,
+    "pb": 1536,
+    "roe": 1530,
+    "jpxRatio": 1453
    }
   },
   "korea": {
