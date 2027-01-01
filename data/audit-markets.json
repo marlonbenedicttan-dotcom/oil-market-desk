@@ -1,5 +1,5 @@
 {
- "checked": "2027-01-01T03:20:06.182Z",
+ "checked": "2027-01-01T17:00:57.826Z",
  "markets": {
   "us": {
    "name": "US",
@@ -8,7 +8,7 @@
     {
      "check": "market cap vs price × shares",
      "severity": "warn",
-     "count": 12,
+     "count": 8,
      "detail": "A share class Nasdaq capitalises but the filing does not count"
     },
     {
@@ -67,17 +67,17 @@
     }
    ],
    "fail": 0,
-   "warn": 12,
+   "warn": 8,
    "examples": {
     "market cap vs price × shares": [
-     "ORCL (-8.4%)",
-     "CBRE (8.2%)",
-     "PBF (10.2%)",
-     "SKYW (-8.6%)",
-     "EFOR (-8.2%)",
-     "FMC (11.0%)",
-     "FTRE (-8.3%)",
-     "EXTR (-8.2%)"
+     "CRM (8.4%)",
+     "CBRE (9.7%)",
+     "JBLU (11.1%)",
+     "PATH (8.6%)",
+     "ADC (8.4%)",
+     "XEL (9.0%)",
+     "FFBC (9.4%)",
+     "NLY (9.7%)"
     ]
    },
    "coverage": {
@@ -184,19 +184,13 @@
     {
      "check": "market cap vs Naver",
      "severity": "warn",
-     "count": 1,
-     "detail": "No Naver cap feed on disk — the independent cross-check was skipped"
-    },
-    {
-     "check": "market cap vs Naver",
-     "severity": "warn",
-     "count": 0,
+     "count": 366,
      "detail": "A split or a stale print since the cap was read"
     },
     {
      "check": "market cap vs Naver",
      "severity": "fail",
-     "count": 0,
+     "count": 20,
      "detail": "More than a rounding difference"
     },
     {
@@ -236,11 +230,18 @@
      "detail": "A split or consolidation since the last annual report"
     }
    ],
-   "fail": 0,
-   "warn": 233,
+   "fail": 20,
+   "warn": 598,
    "examples": {
     "market cap vs Naver": [
-     "—"
+     "005380 (18.8%)",
+     "000270 (15.8%)",
+     "012450 (16.5%)",
+     "307950 (19.3%)",
+     "0126Z0 (15.1%)",
+     "011070 (15.3%)",
+     "181710 (16.7%)",
+     "007700 (23.3%)"
     ],
     "share count differs from the filing": [
      "207940 (filing 46,239,518 → listed 48,560,940)",
@@ -261,10 +262,10 @@
     "peFY": 92,
     "pb": 723,
     "roe": 722,
-    "naverMatched": 0
+    "naverMatched": 727
    }
   }
  },
- "failures": 0,
- "warnings": 274
+ "failures": 20,
+ "warnings": 635
 }
