@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "note": "KOSPI universe from DART: corp_cls Y, with share counts. Committed so CI does not rescan 4,000 filers.",
  "companies": [
   {
@@ -440,8 +440,8 @@
    "name": "MH머트리얼즈",
    "nameEn": "MANHO ROPE & WIRE LTD",
    "industry": "24123",
-   "shares": 3401307,
-   "sharesIssued": 4150000
+   "shares": 28631030,
+   "sharesIssued": 41500000
   },
   {
    "code": "00120076",
@@ -710,7 +710,7 @@
    "name": "신영증권",
    "nameEn": "SHINYOUNG SECURITIES CO LTD",
    "industry": "66121",
-   "shares": 7710025,
+   "shares": 8017246,
    "sharesIssued": 16440000
   },
   {
@@ -998,7 +998,7 @@
    "name": "오리엔트바이오",
    "nameEn": "ORIENTBIO INC",
    "industry": "212",
-   "shares": 118568126,
+   "shares": 118583005,
    "sharesIssued": 118583005
   },
   {
@@ -1394,8 +1394,8 @@
    "name": "방림",
    "nameEn": "PANG RIM CO LTD",
    "industry": "132",
-   "shares": 32163471,
-   "sharesIssued": 40202158
+   "shares": 31610778,
+   "sharesIssued": 32110778
   },
   {
    "code": "00138242",
@@ -2600,7 +2600,7 @@
    "name": "금비",
    "nameEn": "KUM BI CORP",
    "industry": "23192",
-   "shares": 883500,
+   "shares": 1000000,
    "sharesIssued": 1000000
   },
   {
@@ -5588,8 +5588,8 @@
    "name": "형지엘리트",
    "nameEn": "HYUNGJI ELITE",
    "industry": "14112",
-   "shares": 38085917,
-   "sharesIssued": 38390259
+   "shares": 61085917,
+   "sharesIssued": 61390259
   },
   {
    "code": "00595191",
@@ -6911,8 +6911,8 @@
    "name": "이지스밸류플러스리츠",
    "nameEn": "IGIS VALUE PLUS REIT CO LTD",
    "industry": "681",
-   "shares": 51443469,
-   "sharesIssued": 51443469
+   "shares": 69448683,
+   "sharesIssued": 69448683
   },
   {
    "code": "01412725",
@@ -7046,8 +7046,8 @@
    "name": "ESR켄달스퀘어리츠",
    "nameEn": "ESR KENDALL SQUARE REIT CO LTD",
    "industry": "681",
-   "shares": 213089000,
-   "sharesIssued": 213089000
+   "shares": 246089000,
+   "sharesIssued": 246089000
   },
   {
    "code": "00534598",
@@ -7145,8 +7145,8 @@
    "name": "SK리츠",
    "nameEn": "SK REITS CO LTD",
    "industry": "68112",
-   "shares": 299957920,
-   "sharesIssued": 276188774
+   "shares": 301017620,
+   "sharesIssued": 301017620
   },
   {
    "code": "01576102",
@@ -7164,7 +7164,7 @@
    "nameEn": "NH ALL-ONE REIT CO LTD",
    "industry": "6812",
    "shares": 54929275,
-   "sharesIssued": 43767888
+   "sharesIssued": 54929275
   },
   {
    "code": "01596425",
@@ -7190,8 +7190,8 @@
    "name": "신한서부티엔디리츠",
    "nameEn": "SHINHAN SEOBU T&D REIT CO LTD",
    "industry": "68112",
-   "shares": 59104308,
-   "sharesIssued": 56255734
+   "shares": 61417965,
+   "sharesIssued": 61417965
   },
   {
    "code": "01880801",
@@ -7208,8 +7208,8 @@
    "name": "KB스타리츠",
    "nameEn": "KB STAR REAL ESTATE INVESTME",
    "industry": "68112",
-   "shares": 101414285,
-   "sharesIssued": 101414285
+   "shares": 150764285,
+   "sharesIssued": 150764285
   },
   {
    "code": "00182696",
