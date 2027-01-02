@@ -1,18 +1,14 @@
 {
- "updated": "2026-11-03T17:46:54.924Z",
+ "updated": "2027-01-02T11:33:29.449Z",
  "source": "IMF World Economic Outlook (DataMapper)",
- "maxYear": 2025,
+ "maxYear": 2026,
  "countries": {
   "us": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 124.4
+    "year": 2026,
+    "value": 126.8
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -2.1
-    },
     {
      "year": 2021,
      "value": 6.3
@@ -32,17 +28,17 @@
     {
      "year": 2025,
      "value": 2.3
+    },
+    {
+     "year": 2026,
+     "value": 2.3
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 2.7
+    "year": 2026,
+    "value": 3.6
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 2.8
-    },
     {
      "year": 2002,
      "value": 1.6
@@ -138,23 +134,23 @@
     {
      "year": 2025,
      "value": 2.7
+    },
+    {
+     "year": 2026,
+     "value": 3.6
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 4.3
+    "year": 2026,
+    "value": 4.2
    }
   },
   "ea": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 87.3
+    "year": 2026,
+    "value": 88
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -6
-    },
     {
      "year": 2021,
      "value": 6.4
@@ -174,17 +170,17 @@
     {
      "year": 2025,
      "value": 1.2
+    },
+    {
+     "year": 2026,
+     "value": 1.1
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 2.1
+    "year": 2026,
+    "value": 3.1
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 2.3
-    },
     {
      "year": 2002,
      "value": 2.3
@@ -280,23 +276,23 @@
     {
      "year": 2025,
      "value": 2.1
+    },
+    {
+     "year": 2026,
+     "value": 3.1
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 6.3
    }
   },
   "de": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 62.7
+    "year": 2026,
+    "value": 64.6
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -4
-    },
     {
      "year": 2021,
      "value": 4
@@ -316,17 +312,17 @@
     {
      "year": 2025,
      "value": 0.2
+    },
+    {
+     "year": 2026,
+     "value": 1.3
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 2.3
+    "year": 2026,
+    "value": 2.7
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 1.9
-    },
     {
      "year": 2002,
      "value": 1.3
@@ -422,23 +418,23 @@
     {
      "year": 2025,
      "value": 2.3
+    },
+    {
+     "year": 2026,
+     "value": 2.7
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 3.8
+    "year": 2026,
+    "value": 4
    }
   },
   "uk": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 102.1
+    "year": 2026,
+    "value": 102
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -10
-    },
     {
      "year": 2021,
      "value": 8.5
@@ -458,17 +454,17 @@
     {
      "year": 2025,
      "value": 1.2
+    },
+    {
+     "year": 2026,
+     "value": 1.3
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 3.4
+    "year": 2026,
+    "value": 3.3
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 1.2
-    },
     {
      "year": 2002,
      "value": 1.3
@@ -564,23 +560,23 @@
     {
      "year": 2025,
      "value": 3.4
+    },
+    {
+     "year": 2026,
+     "value": 3.3
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 4.9
+    "year": 2026,
+    "value": 5.3
    }
   },
   "fr": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 115.5
+    "year": 2026,
+    "value": 118.5
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -7.6
-    },
     {
      "year": 2021,
      "value": 6.8
@@ -600,17 +596,17 @@
     {
      "year": 2025,
      "value": 0.9
+    },
+    {
+     "year": 2026,
+     "value": 0.4
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 0.9
+    "year": 2026,
+    "value": 2.4
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 1.8
-    },
     {
      "year": 2002,
      "value": 1.9
@@ -706,23 +702,23 @@
     {
      "year": 2025,
      "value": 0.9
+    },
+    {
+     "year": 2026,
+     "value": 2.4
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 7.7
+    "year": 2026,
+    "value": 8.4
    }
   },
   "jp": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 204.8
+    "year": 2026,
+    "value": 199.4
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -4.3
-    },
     {
      "year": 2021,
      "value": 3.6
@@ -742,17 +738,17 @@
     {
      "year": 2025,
      "value": 1.2
+    },
+    {
+     "year": 2026,
+     "value": 0.7
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 3.2
+    "year": 2026,
+    "value": 2
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": -0.7
-    },
     {
      "year": 2002,
      "value": -0.9
@@ -848,23 +844,23 @@
     {
      "year": 2025,
      "value": 3.2
+    },
+    {
+     "year": 2026,
+     "value": 2
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 2.5
    }
   },
   "cn": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 98.6
+    "year": 2026,
+    "value": 104.4
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": 2.3
-    },
     {
      "year": 2021,
      "value": 8.6
@@ -884,17 +880,17 @@
     {
      "year": 2025,
      "value": 5
+    },
+    {
+     "year": 2026,
+     "value": 4.5
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 0
+    "year": 2026,
+    "value": 1
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 0.7
-    },
     {
      "year": 2002,
      "value": -0.7
@@ -990,23 +986,23 @@
     {
      "year": 2025,
      "value": 0
+    },
+    {
+     "year": 2026,
+     "value": 1
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 5.1
    }
   },
   "hk": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 12.1
+    "year": 2026,
+    "value": 14.1
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -6.5
-    },
     {
      "year": 2021,
      "value": 6.5
@@ -1026,17 +1022,17 @@
     {
      "year": 2025,
      "value": 3.6
+    },
+    {
+     "year": 2026,
+     "value": 3.8
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 1.4
+    "year": 2026,
+    "value": 1.9
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": -1.6
-    },
     {
      "year": 2002,
      "value": -3
@@ -1132,23 +1128,23 @@
     {
      "year": 2025,
      "value": 1.4
+    },
+    {
+     "year": 2026,
+     "value": 1.9
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 3.6
+    "year": 2026,
+    "value": 3.8
    }
   },
   "in": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 84.3
+    "year": 2026,
+    "value": 83.1
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -5.8
-    },
     {
      "year": 2021,
      "value": 9.7
@@ -1168,17 +1164,17 @@
     {
      "year": 2025,
      "value": 7.8
+    },
+    {
+     "year": 2026,
+     "value": 7
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 2
+    "year": 2026,
+    "value": 5
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 4.4
-    },
     {
      "year": 2002,
      "value": 5
@@ -1274,23 +1270,23 @@
     {
      "year": 2025,
      "value": 2
+    },
+    {
+     "year": 2026,
+     "value": 5
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 5
    }
   },
   "sg": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 165.7
+    "year": 2026,
+    "value": 166.4
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -3.6
-    },
     {
      "year": 2021,
      "value": 10.1
@@ -1310,17 +1306,17 @@
     {
      "year": 2025,
      "value": 5
+    },
+    {
+     "year": 2026,
+     "value": 5
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 0.9
+    "year": 2026,
+    "value": 2.3
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 1
-    },
     {
      "year": 2002,
      "value": -0.4
@@ -1416,23 +1412,23 @@
     {
      "year": 2025,
      "value": 0.9
+    },
+    {
+     "year": 2026,
+     "value": 2.3
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 2
+    "year": 2026,
+    "value": 2.1
    }
   },
   "id": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 40.9
+    "year": 2026,
+    "value": 41.7
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -2.1
-    },
     {
      "year": 2021,
      "value": 3.7
@@ -1452,17 +1448,17 @@
     {
      "year": 2025,
      "value": 5.1
+    },
+    {
+     "year": 2026,
+     "value": 5.1
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 1.9
+    "year": 2026,
+    "value": 3.3
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 11.5
-    },
     {
      "year": 2002,
      "value": 11.9
@@ -1558,23 +1554,23 @@
     {
      "year": 2025,
      "value": 1.9
+    },
+    {
+     "year": 2026,
+     "value": 3.3
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 4.9
+    "year": 2026,
+    "value": 4.7
    }
   },
   "th": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 64.7
+    "year": 2026,
+    "value": 67.2
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -6.1
-    },
     {
      "year": 2021,
      "value": 1.6
@@ -1594,17 +1590,17 @@
     {
      "year": 2025,
      "value": 2.4
+    },
+    {
+     "year": 2026,
+     "value": 2.1
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": -0.1
+    "year": 2026,
+    "value": 2.1
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 1.6
-    },
     {
      "year": 2002,
      "value": 0.7
@@ -1700,23 +1696,23 @@
     {
      "year": 2025,
      "value": -0.1
+    },
+    {
+     "year": 2026,
+     "value": 2.1
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 1
    }
   },
   "my": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 70.5
+    "year": 2026,
+    "value": 69.2
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -5.5
-    },
     {
      "year": 2021,
      "value": 3.3
@@ -1736,17 +1732,17 @@
     {
      "year": 2025,
      "value": 5.2
+    },
+    {
+     "year": 2026,
+     "value": 5.2
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 1.4
+    "year": 2026,
+    "value": 2.2
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 1.4
-    },
     {
      "year": 2002,
      "value": 1.8
@@ -1842,23 +1838,23 @@
     {
      "year": 2025,
      "value": 1.4
+    },
+    {
+     "year": 2026,
+     "value": 2.2
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 3
    }
   },
   "ph": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 59.1
+    "year": 2026,
+    "value": 60.5
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -9.5
-    },
     {
      "year": 2021,
      "value": 5.7
@@ -1878,17 +1874,17 @@
     {
      "year": 2025,
      "value": 4.4
+    },
+    {
+     "year": 2026,
+     "value": 3.4
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 1.7
+    "year": 2026,
+    "value": 5.6
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 5.4
-    },
     {
      "year": 2002,
      "value": 2.8
@@ -1984,23 +1980,23 @@
     {
      "year": 2025,
      "value": 1.7
+    },
+    {
+     "year": 2026,
+     "value": 5.6
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 4.2
+    "year": 2026,
+    "value": 5.4
    }
   },
   "vn": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 30.5
+    "year": 2026,
+    "value": 28.3
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": 2.9
-    },
     {
      "year": 2021,
      "value": 2.6
@@ -2020,17 +2016,17 @@
     {
      "year": 2025,
      "value": 8
+    },
+    {
+     "year": 2026,
+     "value": 8.4
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 3.3
+    "year": 2026,
+    "value": 4.7
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": -0.3
-    },
     {
      "year": 2002,
      "value": 4.1
@@ -2126,23 +2122,23 @@
     {
      "year": 2025,
      "value": 3.3
+    },
+    {
+     "year": 2026,
+     "value": 4.7
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 2.2
+    "year": 2026,
+    "value": 2.1
    }
   },
   "kr": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 52.4
+    "year": 2026,
+    "value": 47.3
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -0.7
-    },
     {
      "year": 2021,
      "value": 4.7
@@ -2162,17 +2158,17 @@
     {
      "year": 2025,
      "value": 1.1
+    },
+    {
+     "year": 2026,
+     "value": 3.3
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 2.1
+    "year": 2026,
+    "value": 2.7
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 4.1
-    },
     {
      "year": 2002,
      "value": 2.8
@@ -2268,23 +2264,23 @@
     {
      "year": 2025,
      "value": 2.1
+    },
+    {
+     "year": 2026,
+     "value": 2.7
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 2.8
    }
   },
   "au": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 51.9
+    "year": 2026,
+    "value": 52.6
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -2
-    },
     {
      "year": 2021,
      "value": 5.4
@@ -2304,17 +2300,17 @@
     {
      "year": 2025,
      "value": 2
+    },
+    {
+     "year": 2026,
+     "value": 1.9
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 2.8
+    "year": 2026,
+    "value": 3.9
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 4.4
-    },
     {
      "year": 2002,
      "value": 3
@@ -2410,23 +2406,23 @@
     {
      "year": 2025,
      "value": 2.8
+    },
+    {
+     "year": 2026,
+     "value": 3.9
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 4.2
+    "year": 2026,
+    "value": 4.4
    }
   },
   "tw": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 23.6
+    "year": 2026,
+    "value": 21.1
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": 3.4
-    },
     {
      "year": 2021,
      "value": 6.7
@@ -2446,17 +2442,17 @@
     {
      "year": 2025,
      "value": 8.8
+    },
+    {
+     "year": 2026,
+     "value": 10.7
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 1.7
+    "year": 2026,
+    "value": 2
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 0
-    },
     {
      "year": 2002,
      "value": -0.2
@@ -2552,23 +2548,23 @@
     {
      "year": 2025,
      "value": 1.7
+    },
+    {
+     "year": 2026,
+     "value": 2
     }
    ],
    "unemployment": {
-    "year": 2025,
+    "year": 2026,
     "value": 3.4
    }
   },
   "sa": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 31.8
+    "year": 2026,
+    "value": 35.4
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -3.8
-    },
     {
      "year": 2021,
      "value": 6.5
@@ -2588,17 +2584,17 @@
     {
      "year": 2025,
      "value": 4.6
+    },
+    {
+     "year": 2026,
+     "value": -3.3
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 2
+    "year": 2026,
+    "value": 1.9
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": -1.1
-    },
     {
      "year": 2002,
      "value": 0.1
@@ -2694,6 +2690,10 @@
     {
      "year": 2025,
      "value": 2
+    },
+    {
+     "year": 2026,
+     "value": 1.9
     }
    ],
    "unemployment": {
@@ -2703,14 +2703,10 @@
   },
   "ae": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 33.9
+    "year": 2026,
+    "value": 32.8
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -8.7
-    },
     {
      "year": 2021,
      "value": 4.6
@@ -2730,17 +2726,17 @@
     {
      "year": 2025,
      "value": 6.2
+    },
+    {
+     "year": 2026,
+     "value": -3.9
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 1.3
+    "year": 2026,
+    "value": 4.5
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 2.8
-    },
     {
      "year": 2002,
      "value": 2.9
@@ -2836,19 +2832,19 @@
     {
      "year": 2025,
      "value": 1.3
+    },
+    {
+     "year": 2026,
+     "value": 4.5
     }
    ]
   },
   "qa": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 42.5
+    "year": 2026,
+    "value": 46.4
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -2.7
-    },
     {
      "year": 2021,
      "value": 1.7
@@ -2868,17 +2864,17 @@
     {
      "year": 2025,
      "value": 1.8
+    },
+    {
+     "year": 2026,
+     "value": -15.6
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 0.6
+    "year": 2026,
+    "value": 3.6
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 1.7
-    },
     {
      "year": 2002,
      "value": 0.2
@@ -2974,19 +2970,19 @@
     {
      "year": 2025,
      "value": 0.6
+    },
+    {
+     "year": 2026,
+     "value": 3.6
     }
    ]
   },
   "za": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 78.4
+    "year": 2026,
+    "value": 78
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -6.2
-    },
     {
      "year": 2021,
      "value": 4.9
@@ -3006,17 +3002,17 @@
     {
      "year": 2025,
      "value": 1.1
+    },
+    {
+     "year": 2026,
+     "value": 1
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 3.2
+    "year": 2026,
+    "value": 4.4
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 5.7
-    },
     {
      "year": 2002,
      "value": 9.1
@@ -3112,23 +3108,23 @@
     {
      "year": 2025,
      "value": 3.2
+    },
+    {
+     "year": 2026,
+     "value": 4.4
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 32.4
+    "year": 2026,
+    "value": 33.2
    }
   },
   "ng": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 36.1
+    "year": 2026,
+    "value": 34.6
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -6.4
-    },
     {
      "year": 2021,
      "value": 1.1
@@ -3148,17 +3144,17 @@
     {
      "year": 2025,
      "value": 4
+    },
+    {
+     "year": 2026,
+     "value": 4.2
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 23
+    "year": 2026,
+    "value": 15.6
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 18.9
-    },
     {
      "year": 2002,
      "value": 12.9
@@ -3254,6 +3250,10 @@
     {
      "year": 2025,
      "value": 23
+    },
+    {
+     "year": 2026,
+     "value": 15.6
     }
    ],
    "unemployment": {
@@ -3263,14 +3263,10 @@
   },
   "ke": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 71.3
+    "year": 2026,
+    "value": 72.9
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -0.3
-    },
     {
      "year": 2021,
      "value": 7.6
@@ -3290,17 +3286,17 @@
     {
      "year": 2025,
      "value": 4.6
+    },
+    {
+     "year": 2026,
+     "value": 4.5
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 4.1
+    "year": 2026,
+    "value": 6
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 5.7
-    },
     {
      "year": 2002,
      "value": 2
@@ -3396,19 +3392,19 @@
     {
      "year": 2025,
      "value": 4.1
+    },
+    {
+     "year": 2026,
+     "value": 6
     }
    ]
   },
   "br": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 93.3
+    "year": 2026,
+    "value": 97
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -3.3
-    },
     {
      "year": 2021,
      "value": 4.8
@@ -3428,17 +3424,17 @@
     {
      "year": 2025,
      "value": 2.3
+    },
+    {
+     "year": 2026,
+     "value": 2.2
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 5
+    "year": 2026,
+    "value": 4.4
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 6.8
-    },
     {
      "year": 2002,
      "value": 8.4
@@ -3534,19 +3530,19 @@
     {
      "year": 2025,
      "value": 5
+    },
+    {
+     "year": 2026,
+     "value": 4.4
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 6
+    "year": 2026,
+    "value": 6.2
    }
   },
   "ve": {
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -33.2
-    },
     {
      "year": 2021,
      "value": 1.1
@@ -3566,17 +3562,17 @@
     {
      "year": 2025,
      "value": 9
+    },
+    {
+     "year": 2026,
+     "value": 5
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 252
+    "year": 2026,
+    "value": 467.9
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 12.5
-    },
     {
      "year": 2002,
      "value": 22.4
@@ -3672,6 +3668,10 @@
     {
      "year": 2025,
      "value": 252
+    },
+    {
+     "year": 2026,
+     "value": 467.9
     }
    ],
    "unemployment": {
@@ -3681,14 +3681,10 @@
   },
   "mx": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 61.7
+    "year": 2026,
+    "value": 62.1
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -8.4
-    },
     {
      "year": 2021,
      "value": 6
@@ -3708,17 +3704,17 @@
     {
      "year": 2025,
      "value": 0.5
+    },
+    {
+     "year": 2026,
+     "value": 1.5
     }
    ],
    "inflation": {
-    "year": 2025,
+    "year": 2026,
     "value": 3.8
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": 6.4
-    },
     {
      "year": 2002,
      "value": 5
@@ -3814,23 +3810,23 @@
     {
      "year": 2025,
      "value": 3.8
+    },
+    {
+     "year": 2026,
+     "value": 3.8
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 2.6
+    "year": 2026,
+    "value": 2.8
    }
   },
   "ar": {
    "debtToGdp": {
-    "year": 2025,
-    "value": 80.1
+    "year": 2026,
+    "value": 69.3
    },
    "gdpGrowth": [
-    {
-     "year": 2020,
-     "value": -9.9
-    },
     {
      "year": 2021,
      "value": 10.4
@@ -3850,17 +3846,17 @@
     {
      "year": 2025,
      "value": 4.5
+    },
+    {
+     "year": 2026,
+     "value": 2.1
     }
    ],
    "inflation": {
-    "year": 2025,
-    "value": 41.9
+    "year": 2026,
+    "value": 32.5
    },
    "cpi": [
-    {
-     "year": 2001,
-     "value": -1.1
-    },
     {
      "year": 2002,
      "value": 25.9
@@ -3944,15 +3940,22 @@
     {
      "year": 2025,
      "value": 41.9
+    },
+    {
+     "year": 2026,
+     "value": 32.5
     }
    ],
    "unemployment": {
-    "year": 2025,
-    "value": 7.4
+    "year": 2026,
+    "value": 7.6
    }
   }
  },
  "gaps": {
+  "sa": {
+   "unemployment": 2025
+  },
   "ng": {
    "unemployment": 2018
   },
